@@ -24,7 +24,10 @@ export async function POST(req) {
 
       const order = await prisma.order.findFirst({
         where: {
-          razorpayOrderId: payment.order_id,
+          OR: [
+            { razorpayOrderId: payment.order_id },
+            { razorpayPaymentId: payment.id },
+          ],
         },
       });
 

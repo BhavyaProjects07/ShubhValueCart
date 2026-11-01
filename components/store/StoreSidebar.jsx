@@ -1,6 +1,6 @@
 "use client"
 import { usePathname } from "next/navigation"
-import { HomeIcon, LayoutListIcon, SquarePenIcon, SquarePlusIcon ,RotateCcw } from "lucide-react"
+import { HomeIcon, LayoutListIcon, SquarePenIcon, SquarePlusIcon, RotateCcw, Boxes } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 
@@ -13,7 +13,7 @@ const StoreSidebar = ({ storeInfo }) => {
     { name: "Manage Product", href: "/store/manage-product", icon: SquarePenIcon },
     { name: "Orders", href: "/store/orders", icon: LayoutListIcon },
     { name: "Return-Request", href: "/store/return-request", icon: RotateCcw },
-    {name: "Inventory Sync", href: "/store/inventory", icon: RotateCcw}
+    { name: "Zoho Inventory", href: "/store/inventory", icon: Boxes },
   ]
 
   return (

@@ -1,5 +1,8 @@
 import { NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
+import { getSession } from "@/lib/auth";
+import authSeller from "@/middlewares/authSeller";
+import authAdmin from "@/middlewares/authAdmin";
 
 import parseExcel from "@/lib/inventory/parseExcel";
 import analyzeInventory from "@/lib/inventory/analyzeInventory";
@@ -9,6 +12,17 @@ export async function POST(request) {
   const startTime = Date.now();
 
   try {
+    const session = await getSession();
+    const userId = session?.userId;
+    if (!userId) {
+      return NextResponse.json({ success: false, error: "Unauthorized" }, { status: 401 });
+    }
+    const isSeller = await authSeller(userId);
+    const isAdmin = await authAdmin(userId);
+    if (!isSeller && !isAdmin) {
+      return NextResponse.json({ success: false, error: "Forbidden" }, { status: 403 });
+    }
+
     // -----------------------------
     // FORM DATA
     // -----------------------------
@@ -26,11 +40,8 @@ export async function POST(request) {
       );
     }
 
-    const syncExisting =
-      formData.get("syncExisting") === "true";
-
-    const importNew =
-      formData.get("importNew") === "true";
+    const syncExisting = formData.get("syncExisting") === "true";
+    const importNew = formData.get("importNew") === "true";
 
     if (!syncExisting && !importNew) {
       return NextResponse.json(
@@ -45,9 +56,9 @@ export async function POST(request) {
     // -----------------------------
     // STORE
     // -----------------------------
-    const store = await prisma.store.findFirst();
+    const storeId = typeof isSeller === "string" ? isSeller : (await prisma.store.findFirst())?.id;
 
-    if (!store) {
+    if (!storeId) {
       return NextResponse.json(
         {
           success: false,
@@ -92,32 +103,26 @@ export async function POST(request) {
     // -----------------------------
     await syncInventory({
       analysis,
-      storeId: store.id,
+      storeId,
     });
 
     return NextResponse.json({
       success: true,
-
       summary: {
         updated: analysis.stats.stockUpdates,
         created: analysis.stats.newProducts,
         outOfStock: analysis.stats.outOfStock,
         unchanged: analysis.stats.unchanged,
       },
-
       totalRows: excelRows.length,
-
       options: {
         syncExisting,
         importNew,
       },
-
       timeTaken: `${Date.now() - startTime} ms`,
     });
-
   } catch (error) {
     console.error("Inventory Sync Error:", error);
-
     return NextResponse.json(
       {
         success: false,

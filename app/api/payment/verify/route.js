@@ -81,6 +81,8 @@ export async function POST(req) {
       paymentMethod: "RAZORPAY",
       isPaid: true,
       razorpayPaymentId: razorpay_payment_id,
+      razorpayOrderId: razorpay_order_id,
+      razorpaySignature: razorpay_signature,
     });
 
     const { orderIds, fullAmount, subtotal, discountAmount, shippingFee } = result;
