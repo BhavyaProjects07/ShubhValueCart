@@ -77,54 +77,69 @@ if (Array.isArray(product?.rating)) {
 
     return (
         <>
-            {/* Mobile product Card */}
-            <div className="group relative flex h-full flex-col overflow-hidden rounded-xl border border-gray-200 bg-white transition-colors duration-200 hover:border-gray-300 lg:hidden">
-            {/* Discount badge */}
-            {discount > 0 && (
-                <span className="absolute left-1.5 top-1.5 z-10 rounded-[5px] bg-[#EF4444] px-1.5 py-[3px] text-[9px] font-bold leading-none tracking-tight text-white shadow-sm sm:text-[10px]">
-                {discount}% OFF
+            {/* Mobile Quick-Commerce Product Card (Blinkit + Flipkart Inspired) */}
+            <div className="group relative flex h-full flex-col overflow-hidden rounded-xl bg-white transition-all duration-150 lg:hidden font-sans">
+              {/* Discount Tag */}
+              {discount > 0 && (
+                <span className="absolute left-1 top-1 z-10 rounded-md bg-[#dc2626] px-1.5 py-0.5 text-[9px] font-black tracking-tight text-white shadow-2xs">
+                  {discount}% OFF
                 </span>
-            )}
+              )}
 
-            <Link href={`/product/${id}`} prefetch className="flex flex-1 flex-col px-2 pb-1 pt-6 sm:px-2.5 sm:pt-7">
-                {/* Image */}
-                <div className="flex h-[62px] items-center justify-center sm:h-[92px]">
-                <img
+              {/* Delivery / Stock Badge */}
+              {product.stock > 0 && product.stock <= 5 && (
+                <span className="absolute right-1 top-1 z-10 rounded-md bg-amber-500 text-white px-1 py-0.5 text-[8px] font-extrabold shadow-2xs">
+                  Only {product.stock} left
+                </span>
+              )}
+
+              <Link href={`/product/${id}`} prefetch className="flex flex-1 flex-col pt-3 pb-1">
+                {/* Image Container with Consistent Aspect Ratio */}
+                <div className="w-full aspect-square rounded-lg bg-[#f8fafc] p-2 flex items-center justify-center overflow-hidden">
+                  <img
                     src={image}
                     alt={name}
                     loading="lazy"
-                    className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-105"
-                />
+                    className="w-full h-full object-contain mix-blend-multiply transition-transform duration-200 group-hover:scale-105"
+                  />
                 </div>
 
-                {/* Name */}
-                <h3 className="mt-2 line-clamp-2 min-h-[26px] text-[10px] font-normal leading-[13px] text-gray-700 sm:min-h-[32px] sm:text-[12px] sm:leading-4">
-                {name}
+                {/* Product Name */}
+                <h3 className="mt-1.5 line-clamp-2 min-h-[28px] text-[11px] font-semibold leading-[14px] text-gray-800">
+                  {name}
                 </h3>
-            </Link>
+              </Link>
 
-            {/* Price row + add button */}
-            <div className="mt-auto flex items-center justify-between gap-1 px-2 pb-2 sm:px-2.5 sm:pb-2.5">
-            <div className="flex flex-1 items-baseline gap-1 overflow-hidden">
-                <span className="text-[12px] font-bold leading-none text-gray-900 sm:text-[14px]">
-                    {fmt(price)}
+              {/* Price Row */}
+              <div className="mt-auto pt-1 pb-1 flex items-baseline gap-1">
+                <span className="text-[13px] font-black leading-none text-gray-900">
+                  {fmt(price)}
                 </span>
                 {hasMrp && (
-                    <span className="text-[9px] font-normal leading-none text-gray-400 line-through sm:text-[11px]">
+                  <span className="text-[10px] font-normal leading-none text-gray-400 line-through">
                     {fmt(mrp)}
-                    </span>
+                  </span>
                 )}
-                </div>
+              </div>
 
-                <button
-                type="button"
-                onClick={handleAdd}
-                aria-label={`Add ${name}`}
-                className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-md border border-[#C7D2FE] bg-white text-[#4F46E5] transition-colors hover:bg-[#EEF2FF] active:scale-95 sm:h-6 sm:w-6"
-                >
-                <Plus className="h-3 w-3 sm:h-3.5 sm:w-3.5" strokeWidth={2.5} />
-                </button>
-            </div>
+              {/* Action Button: Quick Commerce Green ADD or Out-of-Stock */}
+              <div className="mt-1 w-full">
+                {product.stock === 0 || product.inStock === false ? (
+                  <div className="w-full text-center py-1 rounded-lg bg-gray-100 text-gray-400 text-[10px] font-bold uppercase tracking-wider">
+                    Sold Out
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={handleAdd}
+                    aria-label={`Add ${name} to cart`}
+                    className="w-full flex items-center justify-center gap-1 border border-[#0a6c3d] text-[#0a6c3d] bg-white hover:bg-[#0a6c3d] hover:text-white rounded-lg py-1 px-2 text-[11px] font-black tracking-wide uppercase transition-all shadow-2xs active:scale-95"
+                  >
+                    <span>ADD</span>
+                    <Plus size={12} strokeWidth={3} />
+                  </button>
+                )}
+              </div>
             </div>
 
             {/* Desktop product Card */}

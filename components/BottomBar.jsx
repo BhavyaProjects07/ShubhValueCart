@@ -2,18 +2,18 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useSelector } from "react-redux";
 import {
   Home,
   Grid2x2,
-  Tag,
+  ShoppingCart,
   ShoppingBag,
   User,
-  MessageCircle,
-  Phone,
 } from "lucide-react";
 
 export default function BottomBar() {
   const pathname = usePathname();
+  const cartCount = useSelector((state) => state?.cart?.total || 0);
 
   const items = [
     {
@@ -22,88 +22,79 @@ export default function BottomBar() {
       icon: Home,
     },
     {
-  name: "Call",
-  href: "tel:919509086545",   // This makes it clickable to dial
-  icon: Phone,               // Use a phone icon from lucide-react
-}
-,
-    {
-      name: "Deals",
-      href: "/#deals",
-      icon: Tag,
-      type: "center",
+      name: "Categories",
+      href: "/shop",
+      icon: Grid2x2,
     },
     {
-      name: "My Orders",
+      name: "Cart",
+      href: "/cart",
+      icon: ShoppingCart,
+      isCart: true,
+    },
+    {
+      name: "Orders",
       href: "/orders",
       icon: ShoppingBag,
     },
     {
-      name: "Whatsapp",
-      href: "https://wa.me/919509086545",
-      icon: MessageCircle,
-      target: "_blank",
-      rel:"noopener noreferrer"
+      name: "Account",
+      href: "/profile",
+      icon: User,
     },
   ];
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 z-[999] block md:hidden">
-      <div className="relative rounded-t-3xl border-t border-gray-100 bg-white shadow-[0_-4px_25px_rgba(0,0,0,0.08)]">
-        <div className="grid h-16 grid-cols-5 items-center">
+    <div className="fixed bottom-0 left-0 right-0 z-50 block lg:hidden font-sans">
+      <div className="border-t border-gray-200/80 bg-white/95 backdrop-blur-md shadow-[0_-4px_20px_rgba(0,0,0,0.06)]">
+        <div className="grid h-14 grid-cols-5 items-center px-1">
           {items.map((item) => {
             const Icon = item.icon;
-
             const active =
               item.href === "/"
                 ? pathname === "/"
                 : pathname.startsWith(item.href);
 
-            // Center Floating "Deals" Button
-            if (item.type === "center") {
-              return (
-                <div key={item.name} className="relative flex justify-center">
-                  <Link
-                    href={item.href}
-                    className="absolute -top-10 flex h-16 w-16 flex-col items-center justify-center rounded-full bg-blue-600 shadow-md transition-transform active:scale-95"
-                  >
-                    <Icon className="h-6 w-6 text-white" strokeWidth={2} />
-                    <span className="mt-0.5 text-[11px] font-medium leading-none text-white">
-                      {item.name}
-                    </span>
-                  </Link>
-                </div>
-              );
-            }
-
-            // Standard Navigation Links
             return (
               <Link
                 key={item.name}
                 href={item.href}
-                target={item.target}
-      rel={item.rel}
-                className="flex flex-col items-center justify-center py-1 transition-colors"
+                className="flex flex-col items-center justify-center py-1 transition-all active:scale-90 relative"
               >
-                <Icon
-                  className={`h-6 w-6 transition-colors ${
-                    active ? "text-blue-600" : "text-gray-600"
-                  }`}
-                  strokeWidth={1.8}
-                />
+                <div className="relative">
+                  <Icon
+                    className={`h-5 w-5 transition-colors ${
+                      active ? "text-[#0a6c3d]" : "text-gray-500"
+                    }`}
+                    strokeWidth={active ? 2.5 : 2}
+                  />
+
+                  {/* Cart Quantity Floating Badge */}
+                  {item.isCart && cartCount > 0 && (
+                    <span className="absolute -top-1.5 -right-2.5 min-w-[16px] h-4 px-1 rounded-full bg-[#15803d] text-white text-[9px] font-black flex items-center justify-center ring-2 ring-white animate-scaleIn">
+                      {cartCount}
+                    </span>
+                  )}
+                </div>
+
                 <span
-                  className={`mt-1 text-[12px] font-normal transition-colors ${
-                    active ? "text-blue-600" : "text-gray-600"
+                  className={`mt-0.5 text-[10px] tracking-tight transition-colors ${
+                    active ? "font-extrabold text-[#0a6c3d]" : "font-medium text-gray-500"
                   }`}
                 >
                   {item.name}
                 </span>
+
+                {/* Subtle active dot */}
+                {active && (
+                  <span className="w-1 h-1 rounded-full bg-[#0a6c3d] mt-0.5" />
+                )}
               </Link>
             );
           })}
         </div>
 
-        {/* Safe area offset for mobile web browsers */}
+        {/* Safe area padding for mobile notches / home indicators */}
         <div className="h-[env(safe-area-inset-bottom)] bg-white" />
       </div>
     </div>

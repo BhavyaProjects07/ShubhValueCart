@@ -13,6 +13,48 @@ const CATEGORY_SLUG_MAP = {
   "stationery": "Stationery",
   "electronics": "Electronics",
   "fashion": "Fashion",
+
+  // 🌟 Featured This Week Banners
+  "super-saver-grocery": [
+    "Food & Grocery", "Staples & Cooking", "Groceries", "Cooking", "ATTA", "BESAN", "DAAL",
+    "DAL", "FLOUR", "GRAIN", "GRAINS", "OILS", "MUSTARD OIL", "GHEE", "RICE", "SALT",
+    "SPICES", "MASALAS", "MASALE", "SPICEE", "SPICY&MASALA", "PULSES", "SUGAR", "SUJI",
+    "RAJMA", "SABUDANA", "POHA", "ACHAR", "PICKLES", "PAPAD", "DRY FRUITS", "SOYA BARI",
+    "VERMICELLI", "FOOD", "FOOD ITEMS", "BASIC NEEDS", "DAILY NEED", "DAILY NEEDS", "DALY NEEDS"
+  ],
+  "fresh-fruits-vegetables": [
+    "FRUITS & VEG", "Food & Grocery", "Groceries", "SEEDS", "FOOD", "FOOD ITEMS"
+  ],
+  "household-beauty": [
+    "Personal Care", "Body Care", "BODY CARE", "BODYCARE", "FACE CARE", "FACE CREAM", "FACECREAM",
+    "FACE WASH", "FACEWASH", "FACE SERUM", "FACE BLEACH", "FACE POWDER", "SKIN CARE", "HAIR CARE",
+    "HAIR OIL", "HAIR SHAMPOO", "HAIR SERUM", "HAIR CREAM", "HAIR GEL", "HAIR COLOUR", "SHAMPOO",
+    "CONDITIONER", "CONTIONER", "BATH SOAP", "BATH SHOP", "SOAP", "SOAP ITEMS", "BODY WASH",
+    "BODY LOTION", "BODY MILK", "HAND WASH", "TOOTH PASTE", "TOOTHPASTE", "THOOTPESTST", "TOOTHBRUSH",
+    "COSMETICS", "MAKEUP", "EYE MAKEUP", "NAIL POLISH", "PERFUME", "PARFUM", "DEO", "FRAGNACE",
+    "GROOMING", "SHAVING GEL", "SHAVING ITEM", "RAZOR", "SUNSCREEN", "VASELINE", "ROSE WATERS",
+    "Home & Cleaning", "Home Cleaning", "Household", "Household Essentials", "HOMECARE", "HOUSE KEEPING",
+    "CLEANING ITEMS", "BATHROOM ITEMS", "TOILET ITEMS", "DISH WASH", "DISHWASH", "DISWASH LIQUID",
+    "LAUNDRY", "DETERGENT BAR", "DETERGENT LIQUID", "DETERGENT POWDER", "DITERGENT", "TIDE SURF",
+    "SURF EXCEL LIQUID 1L", "WASHING ITEMS", "WASHING POWER", "FLOOR CLEANER", "PHENYLE", "FINAYAL",
+    "ACID", "AIR FRESHENERS", "ROOM SPRAY", "CAR FRESHNER", "FRESHERS", "BROOMS", "JADU", "WIPER", "WIPES"
+  ],
+  "munchies-snacks": [
+    "SNACKS", "SNAKES", "CHIPS", "NAMKEEN", "NAMKIN", "NAMKKEN", "BISCUITS", "BUISCUT",
+    "COOKIES", "CHOCO BISCUTS", "RUSK", "TOST", "CHOCOLATE", "CHOCLATE", "SWEETS", "METHAI",
+    "CANDY", "CHEWGUM", "BOOMER", "GEMS", "MINT", "MOUTH FRESHNER", "ICE CREAM", "PUFFS",
+    "MACARONI", "MAGGI", "NOODLES", "PASTA", "KETCHUP", "TOMATO KETCHUP", "SAUCE", "VEEBA VEG",
+    "SOUP", "DRINKS", "DRINGS", "COLD DRINK", "SOFT DRINK", "DEW", "SODA", "JUICE", "SHAKES",
+    "WATER", "ENERGY DRINK", "ENERY", "THANDAI", "TEA", "GREEN TEA", "COFFEE POWDER", "BOOST"
+  ],
+  "kids-toys-fashion": [
+    "TOYS", "Toys & Kids", "KIDS TOY", "KID TOY", "CAR TOY", "DRONE TOYS", "GIFT",
+    "CLOTHING", "CLOTHES", "CLOTH", "Fashion", "CLOTH CARE", "CLOTH APRIL", "CLOTH GWA",
+    "CLOTHE FEB", "FROCKS", "KURTA PAJAMA", "LEHNGA", "PANTS", "BOYS SUIT", "KIDS SUIT",
+    "KIDS JAQURED SUIT", "SWEAT SHIRT SET", "QUILTED SUIT", "HODIES PAJAMA", "HOODIES PAJAMA",
+    "WINTER WEAR", "Baby Care", "BABY CARE", "BABY BARE", "BABY PRODECT", "BABY CREAM",
+    "BABY POWDER", "DIPER", "STATIONERY", "Stationery", "BOOKS", "PENCIL", "CRAYONS", "SHCOOL"
+  ],
 };
 
 const STOP_WORDS = ["and", "or", "for", "the", "with", "to", "of", "in"];
@@ -195,10 +237,12 @@ return NextResponse.json({
   },
 
   ...(category && {
-    category: {
-      equals: category,
-      mode: "insensitive",
-    },
+    category: Array.isArray(category)
+      ? { in: category }
+      : {
+          equals: category,
+          mode: "insensitive",
+        },
   }),
 
   ...(subCategory && {

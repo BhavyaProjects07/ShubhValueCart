@@ -110,7 +110,7 @@ function ShopContent() {
   : subCategory
   ? subCategory
   : category
-  ? category.replace("-", " ").toUpperCase()
+  ? category.replace(/-/g, " ").toUpperCase()
   : "All Products";
   /* ---------------- URL BUILDER ---------------- */
 

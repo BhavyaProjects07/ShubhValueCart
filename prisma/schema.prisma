@@ -296,3 +296,45 @@ model ZohoSyncLog {
   triggeredBy    String?
   createdAt      DateTime @default(now())
 }
+
+// ==========================================
+// 📱 MOBILE QUICK-COMMERCE HOMEPAGE SYSTEM
+// ==========================================
+
+enum MobileSectionType {
+  HERO_BANNER
+  CATEGORY_NAV
+  CATEGORY_GRID
+  PRODUCT_COLLECTION
+  LATEST_FEED
+  PROMO_STRIP
+  CUSTOM_HTML
+}
+
+model MobileHomeSection {
+  id          String            @id @default(cuid())
+  title       String
+  subtitle    String?
+  type        MobileSectionType @default(CATEGORY_GRID)
+  order       Int               @default(0)
+  isActive    Boolean           @default(true)
+  config      Json?             @default("{}") // Layout styling, parentSection mapping, filter tags, theme color
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+}
+
+model CategoryConfig {
+  id            String   @id @default(cuid())
+  name          String
+  slug          String   @unique
+  parentSection String   @default("Grocery & Kitchen") // e.g., Grocery & Kitchen, Snacks & Drinks, Beauty & Personal Care
+  image         String?
+  icon          String?
+  bgColor       String?  @default("#f0fdf4") // Light pastel background for quick-commerce cards
+  order         Int      @default(0)
+  isActive      Boolean  @default(true)
+  itemCount     Int      @default(0)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
