@@ -1,22 +1,13 @@
-import { NextResponse } from 'next/server';
+import { NextResponse, type NextRequest } from 'next/server';
 
-export function middleware(request) {
-  const token = request.cookies.get('svc_session')?.value;
-  const path = request.nextUrl.pathname;
-
-  // Protect Admin and Store routes from unauthenticated users
-  if ((path.startsWith('/admin') || path.startsWith('/store')) && !token) {
-    return NextResponse.redirect(new URL('/', request.url));
+export function middleware(request: NextRequest) {
+  if (request.nextUrl.pathname === '/maintenance') {
+    return NextResponse.next();
   }
 
-  // Allow next handler
-  return NextResponse.next();
+  return NextResponse.redirect(new URL('/maintenance', request.url), 303);
 }
 
 export const config = {
-  matcher: [
-    // Apply middleware to specific protected routes (frontend only, APIs are protected internally)
-    '/admin/:path*',
-    '/store/:path*',
-  ],
+  matcher: ['/((?!_next/|favicon\\.ico$|og-image\\.jpg$).*)'],
 };
