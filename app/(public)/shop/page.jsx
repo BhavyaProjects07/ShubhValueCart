@@ -157,25 +157,8 @@ export const metadata = {
   },
 };
 
-export default async function ShopPage({ searchParams }) {
-  const category = searchParams?.category || "";
-  const search = searchParams?.search || "";
-  const page = Number(searchParams?.page || 1);
+export default function ShopPage() {
   const sliderItems = [...categories, ...categories];
-  const minPrice = Number(searchParams?.minPrice || 0);
-  const maxPrice = Number(searchParams?.maxPrice || 10000);
-  const minRating = Number(searchParams?.minRating || 0);
-  const minDiscount = Number(searchParams?.minDiscount || 0);
-
-  const initialFilters = {
-    category,
-    search,
-    page,
-    minPrice,
-    maxPrice,
-    minRating,
-    minDiscount,
-  };
 
   const canonicalUrl = `${BASE_URL}/shop`;
 
@@ -295,7 +278,7 @@ export default async function ShopPage({ searchParams }) {
       </header>
 
       {/* Main Shop UI */}
-      <ShopClient initialFilters={initialFilters} />
+      <ShopClient />
 
       {/* Rich SEO Content */}
       <section className="max-w-[1550px] mx-auto px-4 sm:px-6  xl:px-24 py-0 overflow-hidden">
@@ -324,7 +307,7 @@ export default async function ShopPage({ searchParams }) {
   <div className="absolute right-0 top-0 bottom-0 w-20 bg-gradient-to-l from-white to-transparent z-10 pointer-events-none" />
 
   {/* Non-clickable slider */}
-  <div className="flex gap-6 w-max animate-shopslide pointer-events-none select-none">
+  <div className="flex gap-6 w-max animate-shopslide select-none">
     {sliderItems.map((item, index) => (
       <div key={`${item.slug}-${index}`}>
         <CategoryCard

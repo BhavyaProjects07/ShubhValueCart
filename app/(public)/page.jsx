@@ -177,7 +177,7 @@ export default function Page() {
 
       {/* GOD LEVEL INDEXABLE EXTRA SECTION */}
       {/* SEO FAQ SECTION */}
-<section className="bg-gradient-to-b from-slate-50 to-white py-24 lg:py-32 border-t border-slate-200">
+<section className="hidden lg:block bg-gradient-to-b from-slate-50 to-white py-24 lg:py-32 border-t border-slate-200">
   <div className="max-w-6xl mx-auto px-6 md:px-10">
 
     <div className="text-center mb-16">

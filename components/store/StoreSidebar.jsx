@@ -1,6 +1,6 @@
 "use client"
 import { usePathname } from "next/navigation"
-import { HomeIcon, LayoutListIcon, SquarePenIcon, SquarePlusIcon, RotateCcw, Boxes } from "lucide-react"
+import { HomeIcon, LayoutListIcon, SquarePenIcon, SquarePlusIcon, RotateCcw, Boxes, Shirt } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 
@@ -13,7 +13,8 @@ const StoreSidebar = ({ storeInfo }) => {
     { name: "Manage Product", href: "/store/manage-product", icon: SquarePenIcon },
     { name: "Orders", href: "/store/orders", icon: LayoutListIcon },
     { name: "Return-Request", href: "/store/return-request", icon: RotateCcw },
-    { name: "Zoho Inventory", href: "/store/inventory", icon: Boxes },
+    { name: "General inventory", href: "/store/inventory", icon: Boxes },
+    { name: "Clothing inventory", href: "/store/inventory/clothing", icon: Shirt },
   ]
 
   return (
@@ -34,6 +35,7 @@ const StoreSidebar = ({ storeInfo }) => {
           <Link
             key={index}
             href={link.href}
+            aria-label={link.name}
             className={`relative flex items-center gap-3 text-[#9a8978] hover:bg-[#ede6dd] p-2.5 transition ${pathname === link.href && "bg-[#ede6dd] sm:text-[#6b5d52]"}`}
           >
             <link.icon size={18} className="sm:ml-5" />

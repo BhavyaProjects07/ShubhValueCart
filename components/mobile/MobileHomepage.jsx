@@ -16,7 +16,7 @@ import { useDispatch } from "react-redux";
 import { addToCart } from "@/lib/features/cart/cartSlice";
 import toast from "react-hot-toast";
 
-export default function MobileHomepage() {
+export default function MobileHomepage({clothing}) {
   const dispatch = useDispatch();
   const [activeCategory, setActiveCategory] = useState("all");
   const [homeData, setHomeData] = useState({
@@ -32,7 +32,7 @@ export default function MobileHomepage() {
   const handleAddToCart = useCallback(
     (product) => {
       if (!product || !product.id) return;
-      dispatch(addToCart({ product, quantity: 1 }));
+      dispatch(addToCart({ productId: product.id }));
       toast.success(`Added ${product.name} to cart`, {
         id: `cart-${product.id}`,
         duration: 1500,
@@ -73,7 +73,7 @@ export default function MobileHomepage() {
       {/* When a specific category is selected from the top nav bar, jump straight to that category feed */}
       {activeCategory !== "all" ? (
         <div className="pt-2">
-          <LatestArrivalsFeed initialCategory={activeCategory} />
+          <LatestArrivalsFeed key={activeCategory} initialCategory={activeCategory} />
         </div>
       ) : (
         <>
@@ -82,6 +82,7 @@ export default function MobileHomepage() {
 
           {/* 3. Blinkit-Inspired "Featured this week" Colorful Card Strip */}
           <FeaturedCollectionsStrip />
+          {clothing}
 
           {/* 4. Category Discovery Grid 1: Grocery & Kitchen */}
           {categoryGridMap["Grocery & Kitchen"] && (

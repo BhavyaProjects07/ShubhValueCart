@@ -98,7 +98,7 @@ const Footer = () => {
   };
 
   return (
-    <footer className="bg-[#eef3fb] pt-10 pb-6 px-3 sm:px-6">
+    <footer className="hidden lg:block bg-[#eef3fb] pt-10 pb-6 px-3 sm:px-6">
       <motion.div
         initial="hidden"
         whileInView="visible"

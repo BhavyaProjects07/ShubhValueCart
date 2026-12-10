@@ -53,10 +53,11 @@ const NavLink = ({ href, children }) => {
 }
 
 const Navbar = () => {
-    const { user, logout } = useAuth()
+    const { user, logout, loading, isSignedOut } = useAuth()
     const [isAdmin, setIsAdmin] = useState(false)
     const [isSeller, setIsSeller] = useState(false)
-    const [showLoginModal, setShowLoginModal] = useState(false)
+    // Until the visitor opens or dismisses it, the session check controls the prompt.
+    const [showLoginModal, setShowLoginModal] = useState(null)
     const router = useRouter();
     const [search, setSearch] = useState('')
     const [isVisible, setIsVisible] = useState(false);
@@ -252,7 +253,9 @@ useEffect(() => {
 
     return (
         <>
-            <LoginModal isOpen={showLoginModal} onClose={() => setShowLoginModal(false)} />
+            {!loading && !user && (showLoginModal ?? isSignedOut) && (
+                <LoginModal isOpen onClose={() => setShowLoginModal(false)} />
+            )}
             <style>{`
                 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
                 .font-inter { font-family: 'Inter', sans-serif; }
@@ -555,7 +558,7 @@ useEffect(() => {
                                             return (
                                                 <button
                                                     key={idx}
-                                                    onClick={() => router.push(`/shop?category=${cat.slug}`)}
+                                                    onClick={() => router.push(`/shop?category=${encodeURIComponent(cat.slug)}`)}
                                                     className="flex w-full items-center gap-3 px-5 py-3 text-left hover:bg-gray-50"
                                                 >
                                                     <Icon size={18} className="text-[#0a6c3d]" />

@@ -202,7 +202,7 @@ export default function ReturnPage() {
         </div>
 
         {/* Brand Footer Signature */}
-        <footer className="mt-32 pt-12 border-t border-[#1A1614]/5 text-center space-y-4">
+        <footer className="hidden lg:block mt-32 pt-12 border-t border-[#1A1614]/5 text-center space-y-4">
            <div className="w-8 h-[1px] bg-[#C5A059]/40 mx-auto"></div>
            <p className="text-[9px] tracking-[0.8em] text-[#3D352F]/20 uppercase font-medium">
              Frost Wayne Atelier Maison • All Rights Reserved

@@ -1,5 +1,6 @@
 import React from 'react';
 import { ArrowRight } from 'lucide-react';
+import Link from 'next/link';
 import Image from 'next/image';
 export default function FashionProducts() {
   return (
@@ -17,7 +18,7 @@ export default function FashionProducts() {
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-6">
         
         {/* Large Banner */}
-        <a href="/shop" className="lg:col-span-2 xl:col-span-2 group relative h-[300px] sm:h-[400px] lg:h-[500px] rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 block border border-gray-100">
+        <Link href="/shop?category=clothing" className="lg:col-span-2 xl:col-span-2 group relative h-[300px] sm:h-[400px] lg:h-[500px] rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 block border border-gray-100">
           <Image
   src="https://ik.imagekit.io/rsjsqdge7/Shubh%20Value%20Cart%20clothes%20_20251223_223953_0000.png?tr=w-1200,q-50"
   alt="Fashion Collection"
@@ -43,11 +44,11 @@ export default function FashionProducts() {
               Shop Collection <ArrowRight size={18} />
             </div>
           </div>
-        </a>
+        </Link>
 
         {/* Small Banners Column */}
         <div className="flex flex-col gap-4 sm:gap-6 h-full">
-          <a href="/shop" className="group relative flex-1 min-h-[220px] sm:min-h-[250px] lg:min-h-0 rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 block border border-gray-100">
+          <Link href="/shop?category=clothing" className="group relative flex-1 min-h-[220px] sm:min-h-[250px] lg:min-h-0 rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 block border border-gray-100">
                       <img 
                           loading='lazy'
               src="https://images.unsplash.com/photo-1617922001439-4a2e6562f328?w=600&auto=format&fit=crop&q=60&ixlib=rb-4.1.0&ixid=M3wxMjA3fDB8MHxzZWFyY2h8Mnx8d29tZW4lMjBmYXNoaW9ufGVufDB8fDB8fHww" 
@@ -62,9 +63,9 @@ export default function FashionProducts() {
                   Coming Soon... <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                 </div>
              </div>
-          </a>
+          </Link>
 
-          <a href="/shop" className="group relative flex-1 min-h-[220px] sm:min-h-[250px] lg:min-h-0 rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 block border border-gray-100">
+          <Link href="/shop?category=clothing" className="group relative flex-1 min-h-[220px] sm:min-h-[250px] lg:min-h-0 rounded-2xl sm:rounded-3xl overflow-hidden shadow-sm hover:shadow-xl transition-all duration-300 block border border-gray-100">
                       <img 
                           loading='lazy'
               src="https://images.unsplash.com/photo-1549298916-b41d501d3772?q=80&w=600&auto=format&fit=crop" 
@@ -79,7 +80,7 @@ export default function FashionProducts() {
                   Coming Soon... <ArrowRight size={14} className="group-hover:translate-x-1 transition-transform" />
                 </div>
              </div>
-          </a>
+          </Link>
         </div>
 
       </div>

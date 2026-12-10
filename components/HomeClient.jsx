@@ -1,14 +1,23 @@
 'use client'
 
-import React, { useEffect } from "react"
+import React, { useEffect, useState } from "react"
 import { useDispatch } from "react-redux"
 import { fetchProducts } from "@/lib/features/product/productSlice"
 import Hero from "@/components/Hero"
 import LatestProducts from "@/components/LatestProducts"
+import ClothingCollection from "./ClothingCollection"
+import axios from "axios"
 import MobileHomepage from "@/components/mobile/MobileHomepage"
 
 export default function HomeClient() {
   const dispatch = useDispatch()
+  const [clothes,setClothes] = useState([])
+  useEffect(() => {
+    const ctrl = new AbortController();
+    axios.get("/api/products?category=clothing&limit=6",{signal:ctrl.signal}).then(({data})=>setClothes(data.products)).catch(()=>{});
+    return () => ctrl.abort();
+  }, [])
+  const clothing = <ClothingCollection products={clothes}/>
 
   useEffect(() => {
     // ✅ Keep Redux store populated for cart / storefront features
@@ -19,12 +28,13 @@ export default function HomeClient() {
     <div>
       {/* 📱 Quick-Commerce Mobile Storefront (Blinkit + Flipkart Inspired) */}
       <div className="block lg:hidden">
-        <MobileHomepage />
+        <MobileHomepage clothing={clothing}/>
       </div>
 
       {/* 💻 Desktop Storefront (100% Unchanged) */}
       <div className="hidden lg:block">
         <Hero />
+        {clothing}
         <LatestProducts />
       </div>
     </div>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import axios from 'axios';
 import { X } from 'lucide-react';
 import toast from 'react-hot-toast';
@@ -11,6 +11,15 @@ export default function LoginModal({ isOpen, onClose, onSuccess }) {
   const [lastName, setLastName] = useState('');
 
   const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [isOpen]);
 
   if (!isOpen) return null;
 
@@ -68,26 +77,47 @@ export default function LoginModal({ isOpen, onClose, onSuccess }) {
   };
 
   return (
-    <div className="fixed inset-0 z-[200] flex items-center justify-center bg-black/60 p-4">
-      <div className="relative w-full max-w-sm rounded-xl bg-white p-6 shadow-2xl">
+    <div className="fixed inset-0 z-[1000] flex items-start justify-center overflow-y-auto overscroll-contain bg-black/60 p-4 pt-[calc(env(safe-area-inset-top,0px)+1rem)]">
+      <div
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="login-title"
+        onKeyDown={(event) => {
+          if (event.key === 'Escape') onClose();
+          if (event.key !== 'Tab') return;
+          const controls = event.currentTarget.querySelectorAll('button:not(:disabled), input:not(:disabled)');
+          const first = controls[0];
+          const last = controls[controls.length - 1];
+          if (event.shiftKey && event.target === first) {
+            event.preventDefault();
+            last.focus();
+          } else if (!event.shiftKey && event.target === last) {
+            event.preventDefault();
+            first.focus();
+          }
+        }}
+        className="relative w-full max-w-sm rounded-xl bg-white p-6 shadow-2xl"
+      >
         <button
           onClick={onClose}
+          aria-label="Close login"
           className="absolute right-4 top-4 text-gray-400 hover:text-gray-600"
         >
           <X size={20} />
         </button>
 
-        <h2 className="mb-6 text-2xl font-bold text-gray-800">
+        <h2 id="login-title" className="mb-6 text-2xl font-bold text-gray-800">
           {step === 'phone' ? 'Login or Sign up' : step === 'otp' ? 'Enter OTP' : 'Complete Profile'}
         </h2>
 
         {step === 'phone' && (
           <form onSubmit={handleSendOtp} className="flex flex-col gap-4">
             <div>
-              <label className="mb-1 block text-sm font-medium text-gray-700">Mobile Number</label>
+              <label htmlFor="login-phone" className="mb-1 block text-sm font-medium text-gray-700">Mobile Number</label>
               <div className="flex rounded-md border border-gray-300 focus-within:border-[#0a6c3d] focus-within:ring-1 focus-within:ring-[#0a6c3d]">
                 <span className="flex items-center rounded-l-md bg-gray-50 px-3 text-gray-500">+91</span>
                 <input
+                  id="login-phone"
                   type="tel"
                   maxLength={10}
                   className="w-full rounded-r-md px-3 py-2 outline-none"

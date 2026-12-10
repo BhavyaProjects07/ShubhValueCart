@@ -60,11 +60,6 @@ model Product {
 
   offlineSoldQuantity Int @default(0)
 
-  // Zoho Inventory Integration
-  zohoItemId          String?   @unique
-  zohoSyncStatus      String?   @default("PENDING") // SYNCED | PENDING | FAILED | NOT_IN_ZOHO
-  lastZohoSyncAt      DateTime?
-  zohoSyncError       String?
 }
 
 enum OrderStatus {
@@ -128,12 +123,6 @@ model Order {
   // 🧾 OPTIONAL (Future proofing)
   paymentCapturedAt  DateTime?
 
-  // 📦 ZOHO INVENTORY ORDER INTEGRATION
-  zohoSalesOrderId   String?        @unique
-  zohoAdjustmentId   String?
-  zohoSyncStatus     String?        @default("PENDING")
-  lastZohoSyncAt     DateTime?
-  zohoSyncError      String?
 
   createdAt     DateTime       @default(now())
   updatedAt     DateTime       @updatedAt
@@ -283,18 +272,6 @@ model Otp {
   expiresAt DateTime
   createdAt DateTime @default(now())
   attempts  Int      @default(0)
-}
-
-model ZohoSyncLog {
-  id             String   @id @default(cuid())
-  syncType       String   // FULL_SYNC | DELTA_SYNC | ORDER_SYNC | MANUAL_ADJUSTMENT
-  status         String   // SUCCESS | PARTIAL | FAILED
-  itemsProcessed Int      @default(0)
-  itemsUpdated   Int      @default(0)
-  itemsFailed    Int      @default(0)
-  details        Json?
-  triggeredBy    String?
-  createdAt      DateTime @default(now())
 }
 
 // ==========================================

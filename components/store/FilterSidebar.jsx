@@ -1,202 +1,111 @@
-"use client"
+"use client";
+import { useState } from "react";
 
-import { useEffect, useState } from "react"
-import axios from "axios"
-import { useRouter, useSearchParams } from "next/navigation"
-import { X } from "lucide-react"
-
-export default function FilterSidebar({
-  filters,
-  setFilters,
-  isOpen = false,
-  setIsOpen = () => {}
-}) {
-  const [categories, setCategories] = useState([])
-
-  const router = useRouter()
-  const searchParams = useSearchParams()
-
-  const currentCategory = searchParams.get("category") || ""
-
-  // =========================
-  // FETCH CATEGORIES
-  // =========================
-  useEffect(() => {
-    const fetchCategories = async () => {
-      try {
-        const { data } = await axios.get("/api/categories")
-        setCategories(data.categories)
-      } catch (error) {
-        console.error("Category fetch error:", error)
-      }
-    }
-
-    fetchCategories()
-  }, [])
-
-  // =========================
-  // CATEGORY CLICK
-  // =========================
-  const handleCategoryClick = (slug) => {
-    router.push(`/shop?page=1&category=${slug}`)
-    setIsOpen(false)
-  }
-
-  // =========================
-  // SIDEBAR CONTENT
-  // =========================
-  const SidebarContent = () => (
-    <div className="p-4 space-y-6">
-
-      {/* HEADER */}
-      <div className="flex items-center justify-between border-b pb-3">
-        <h3 className="font-semibold text-lg">Filters</h3>
-        <button onClick={() => setIsOpen(false)}>
-          <X size={20} />
-        </button>
-      </div>
-
-      {/* CATEGORY */}
-      <div>
-        <h4 className="text-sm font-semibold mb-3">Category</h4>
-        <div className="space-y-2 max-h-40 overflow-y-auto">
-          {categories.map(cat => (
-            <div
-              key={cat.slug}
-              onClick={() => handleCategoryClick(cat.slug)}
-              className={`cursor-pointer text-sm ${
-                currentCategory === cat.slug
-                  ? "text-blue-600 font-semibold"
-                  : "hover:text-blue-500"
-              }`}
-            >
-              {cat.name}
-            </div>
-          ))}
-        </div>
-      </div>
-
-      {/* PRICE */}
-      <div>
-        <h4 className="text-sm font-semibold mb-3">Price</h4>
-
-        <input
-          type="range"
-          min={100}
-          max={10000}
-          step={100}
-          value={filters.maxPrice}
-          onChange={(e) =>
-            setFilters(prev => ({
-              ...prev,
-              maxPrice: Number(e.target.value),
-            }))
-          }
-          className="w-full accent-black"
-        />
-
-        <p className="text-xs mt-2">
-          Up to ₹{filters.maxPrice.toLocaleString()}
-        </p>
-      </div>
-
-      {/* RATING */}
-      <div>
-        <h4 className="text-sm font-semibold mb-3">Customer Rating</h4>
-
-        {[4, 3, 2].map(r => (
-          <label key={r} className="flex items-center gap-2 text-sm">
-            <input
-              type="radio"
-              checked={filters.minRating === r}
-              onChange={() =>
-                setFilters(prev => ({ ...prev, minRating: r }))
-              }
-            />
-            {r}★ & above
-          </label>
-        ))}
-
-        <button
-          onClick={() =>
-            setFilters(prev => ({ ...prev, minRating: 0 }))
-          }
-          className="text-xs text-blue-500 mt-2"
-        >
-          Clear Rating
-        </button>
-      </div>
-
-      {/* DISCOUNT */}
-      <div>
-        <h4 className="text-sm font-semibold mb-3">Discount</h4>
-
-        {[10, 20, 30, 40, 50].map(d => (
-          <label key={d} className="flex items-center gap-2 text-sm">
-            <input
-              type="radio"
-              checked={filters.minDiscount === d}
-              onChange={() =>
-                setFilters(prev => ({ ...prev, minDiscount: d }))
-              }
-            />
-            {d}% or more
-          </label>
-        ))}
-
-        <button
-          onClick={() =>
-            setFilters(prev => ({ ...prev, minDiscount: 0 }))
-          }
-          className="text-xs text-blue-500 mt-2"
-        >
-          Clear Discount
-        </button>
-      </div>
-
-      {/* CLEAR ALL */}
-      <button
-        onClick={() => {
-          setFilters({
-            minPrice: 0,
-            maxPrice: 10000,
-            minRating: 0,
-            minDiscount: 0,
-          })
-          router.push("/shop?page=1&maxPrice=10000")
-          setIsOpen(false)
-        }}
-        className="w-full border py-2 rounded-md hover:bg-gray-100"
-      >
-        Clear All Filters
-      </button>
-    </div>
-  )
-
+export default function FilterSidebar({ params, categories, apply, close }) {
+  const [category, setCategory] = useState(params.get("category") || "");
+  const [min, setMin] = useState(params.get("minPrice") || "");
+  const [max, setMax] = useState(params.get("maxPrice") || "");
+  const [rating, setRating] = useState(params.get("minRating") || "");
+  const [discount, setDiscount] = useState(params.get("minDiscount") || "");
+  const field =
+    "mt-1 w-full rounded-lg border border-stone-300 bg-white p-2.5 text-sm";
   return (
-    <>
-      {/* DESKTOP SIDEBAR */}
-      <aside className="hidden md:block w-64 border rounded-lg p-4 bg-gray-100 sticky top-28 h-fit">
-        <SidebarContent />
-      </aside>
-
-      {/* MOBILE DRAWER */}
-      {isOpen && (
-        <div className="fixed inset-0 z-50">
-
-          {/* OVERLAY */}
-          <div
-            className="absolute inset-0 bg-black/40"
-            onClick={() => setIsOpen(false)}
-          />
-
-          {/* DRAWER */}
-          <div className="absolute right-0 top-0 h-full w-[85%] max-w-sm bg-white shadow-xl overflow-y-auto animate-slide-in">
-            <SidebarContent />
-          </div>
-
-        </div>
-      )}
-    </>
-  )
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        apply({
+          category,
+          minPrice: min,
+          maxPrice: max,
+          minRating: rating,
+          minDiscount: discount,
+          ...(category !== (params.get("category") || "") && {
+            subCategory: "",
+          }),
+        });
+        close();
+      }}
+      className="space-y-4 rounded-2xl border border-stone-200 bg-white p-4"
+    >
+      <div className="flex items-center justify-between">
+        <h2 className="font-bold">Filters</h2>
+        <button
+          type="button"
+          onClick={close}
+          className="text-sm underline lg:hidden"
+        >
+          Close
+        </button>
+      </div>
+      <label className="block text-sm font-semibold">
+        Category
+        <select
+          value={category}
+          onChange={(e) => setCategory(e.target.value)}
+          className={field}
+        >
+          <option value="">All categories</option>
+          {category && !categories.some((c) => c.slug === category) && (
+            <option value={category}>{category.replaceAll("-", " ")}</option>
+          )}
+          {categories.map((c) => (
+            <option key={c.slug} value={c.slug}>
+              {c.name}
+            </option>
+          ))}
+        </select>
+      </label>
+      <div className="grid grid-cols-2 gap-2">
+        {[
+          ["Min price", min, setMin],
+          ["Max price", max, setMax],
+        ].map(([label, value, set]) => (
+          <label key={label} className="text-sm font-semibold">
+            {label} (₹)
+            <input
+              type="number"
+              min={label === "Max price" ? min || 0 : 0}
+              step="0.01"
+              value={value}
+              onChange={(e) => set(e.target.value)}
+              className={field}
+            />
+          </label>
+        ))}
+      </div>
+      <label className="block text-sm font-semibold">
+        Customer rating
+        <select
+          className={field}
+          value={rating}
+          onChange={(e) => setRating(e.target.value)}
+        >
+          <option value="">Any rating</option>
+          {[4, 3, 2].map((r) => (
+            <option key={r} value={r}>
+              {r} stars &amp; up
+            </option>
+          ))}
+        </select>
+      </label>
+      <label className="block text-sm font-semibold">
+        Discount
+        <select
+          className={field}
+          value={discount}
+          onChange={(e) => setDiscount(e.target.value)}
+        >
+          <option value="">Any discount</option>
+          {[10, 20, 30, 40, 50].map((d) => (
+            <option key={d} value={d}>
+              {d}% or more
+            </option>
+          ))}
+        </select>
+      </label>
+      <button className="w-full rounded-lg bg-green-800 py-2.5 font-bold text-white">
+        Apply filters
+      </button>
+    </form>
+  );
 }

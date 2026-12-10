@@ -1,5 +1,7 @@
 "use client"
 import { dummyStoreDashboardData } from "@/assets/assets"
+import ExcelGuide from "@/components/store/inventory/ExcelGuide"
+import Link from "next/link"
 import Loading from "@/components/Loading"
 import { useAuth } from "@/contexts/AuthContext";import { set } from "date-fns"
 import { CircleDollarSignIcon, ShoppingBasketIcon, StarIcon, TagsIcon } from "lucide-react"
@@ -69,6 +71,9 @@ export default function Dashboard() {
         ))}
       </div>
 
+      <section className="mb-8 space-y-3"><h2 className="text-xl font-semibold text-stone-800">Inventory management</h2>
+        <div className="flex flex-wrap gap-3"><Link className="rounded-lg bg-green-800 px-4 py-2 text-white" href="/store/inventory">Grocery &amp; general inventory</Link><Link className="rounded-lg border border-stone-300 px-4 py-2 text-stone-800" href="/store/inventory/clothing">Clothing inventory</Link></div>
+        <ExcelGuide/></section>
       <h2 className="text-[#6b5d52]">Total Reviews</h2>
 
       <div className="mt-5">

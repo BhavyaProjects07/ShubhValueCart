@@ -340,7 +340,7 @@ export default function Saurabh() {
       </section>
 
       {/* Footer / Conclusion */}
-      <footer className="py-20 bg-white border-t border-slate-100 text-center">
+      <footer className="hidden lg:block py-20 bg-white border-t border-slate-100 text-center">
         <div className="max-w-3xl mx-auto px-6 space-y-8">
           <div className="w-16 h-16 bg-blue-600 rounded-full flex items-center justify-center mx-auto mb-8 shadow-xl shadow-blue-200">
             <span className="text-2xl font-bold text-white">SJ</span>

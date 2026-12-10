@@ -2,7 +2,6 @@ import prisma from "@/lib/prisma";
 import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { sendBrevoEmail } from "@/lib/brevo";
-import { createInventoryAdjustment } from "@/lib/zoho/inventory";
 
 export async function POST(req) {
   try {
@@ -56,7 +55,7 @@ export async function POST(req) {
     const cancelledOrder = await prisma.$transaction(async (tx) => {
       // 1. Update order status
       const updatedOrder = await tx.order.update({
-        where: { id: orderId },
+        where: { id: orderId, status: "ORDER_PLACED" },
         data: {
           status: "CANCELLED",
         },
@@ -81,27 +80,6 @@ export async function POST(req) {
 
       return updatedOrder;
     });
-
-    // 🔄 Asynchronously restore stock in Zoho Inventory
-    const zohoRestockItems = [];
-    for (const item of order.orderItems) {
-      if (item.product?.zohoItemId) {
-        zohoRestockItems.push({
-          itemId: item.product.zohoItemId,
-          quantityAdjusted: Math.abs(item.quantity), // Positive to restore stock
-        });
-      }
-    }
-
-    if (zohoRestockItems.length > 0) {
-      createInventoryAdjustment({
-        reason: `Restock: Order #${orderId} Cancelled`,
-        description: `Customer cancelled order #${orderId}. Restoring items to inventory.`,
-        lineItems: zohoRestockItems,
-      }).catch((err) =>
-        console.error(`Zoho cancellation restock error for #${orderId}:`, err.message)
-      );
-    }
 
     // Customer Email
     await sendBrevoEmail({
@@ -130,7 +108,7 @@ export async function POST(req) {
       subject: "Order Cancelled – Stock Restored",
       htmlContent: `
         <p>Hello Admin,</p>
-        <p>An order has been cancelled by the customer. Stock has been automatically restored in database and Zoho.</p>
+        <p>An order has been cancelled by the customer. Stock has been automatically restored in the store inventory.</p>
         <hr/>
         <p><strong>Order ID:</strong> ${cancelledOrder.id}</p>
         <p><strong>Customer:</strong> ${cancelledOrder.user.name} (${cancelledOrder.user.phone})</p>
@@ -145,6 +123,7 @@ export async function POST(req) {
 
     return NextResponse.json({ success: true, message: "Order cancelled and stock restored." });
   } catch (error) {
+    if (error.code === "P2025") return NextResponse.json({message:"Order is no longer cancellable."},{status:409});
     console.error("Order cancel error:", error);
     return NextResponse.json(
       { message: error.message || "Failed to cancel order" },

@@ -48,7 +48,7 @@ export default function CategoryDiscoveryGrid({
         </div>
 
         <Link
-          href={`/shop`}
+          href={"/shop?category="+encodeURIComponent(sectionTitle)}
           className="flex items-center text-xs font-bold text-[#0a6c3d] hover:text-[#085531] shrink-0 active:opacity-75 transition-opacity"
         >
           <span>See All</span>

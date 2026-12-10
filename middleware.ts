@@ -1,5 +1,5 @@
 import { NextResponse } from 'next/server';
-i
+
 export function middleware(request) {
   const token = request.cookies.get('svc_session')?.value;
   const path = request.nextUrl.pathname;

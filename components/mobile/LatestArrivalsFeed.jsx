@@ -26,7 +26,7 @@ export default function LatestArrivalsFeed({ initialCategory = "all" }) {
   // Add to cart handler
   const handleAdd = useCallback((product) => {
     if (!product || !product.id) return;
-    dispatch(addToCart({ product, quantity: 1 }));
+    dispatch(addToCart({ productId: product.id }));
     toast.success(`Added ${product.name} to cart`, {
       id: `cart-${product.id}`,
       duration: 1500,
