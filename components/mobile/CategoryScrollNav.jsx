@@ -2,6 +2,7 @@
 
 import React, { useRef } from "react";
 import Link from "next/link";
+import CategoryPhoto from "./CategoryPhoto";
 import {
   Sparkles,
   ShoppingBag,
@@ -81,10 +82,9 @@ export default function CategoryScrollNav({
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
             >
-              {tab.image ? (
-                <img
-                  src={tab.image}
-                  alt={tab.name}
+              {categories.length > 0 && tab.slug !== "all" ? (
+                <CategoryPhoto
+                  category={tab}
                   className="w-4 h-4 rounded-full object-cover shrink-0"
                 />
               ) : Icon ? (

@@ -18,7 +18,7 @@ export default function FestiveSpecialsRow() {
       title: "Festive Decor & Lights",
       bgGradient: "from-purple-50 to-pink-50",
       borderColor: "border-purple-200",
-      image: "https://ik.imagekit.io/rsjsqdge7/products/1_zTolfJ1mR.webp",
+      image: "/categories/pooja-items.webp",
       link: "/shop?category=pooja-items",
     },
     {
@@ -28,7 +28,7 @@ export default function FestiveSpecialsRow() {
       title: "Dry Fruit Gift Boxes",
       bgGradient: "from-amber-50 to-orange-50",
       borderColor: "border-amber-200",
-      image: "https://ik.imagekit.io/rsjsqdge7/s3.png",
+      image: "/categories/dry-fruits.webp",
       link: "/shop?category=grocery-kitchen",
     },
     {
@@ -38,7 +38,7 @@ export default function FestiveSpecialsRow() {
       title: "Daily Pooja Needs",
       bgGradient: "from-rose-50 to-red-50",
       borderColor: "border-rose-200",
-      image: "https://ik.imagekit.io/rsjsqdge7/products/1_cJ7hliCXX.webp",
+      image: "/categories/incense.webp",
       link: "/shop?category=pooja-items",
     },
     {
@@ -48,7 +48,7 @@ export default function FestiveSpecialsRow() {
       title: "Sweets & Munchies",
       bgGradient: "from-emerald-50 to-teal-50",
       borderColor: "border-emerald-200",
-      image: "https://ik.imagekit.io/rsjsqdge7/s2.png",
+      image: "/categories/chocolate.webp",
       link: "/shop?category=snacks-drinks",
     },
   ];
@@ -96,7 +96,7 @@ export default function FestiveSpecialsRow() {
                 src={item.image}
                 alt={item.title}
                 loading="lazy"
-                className="max-h-full max-w-full object-contain drop-shadow-sm hover:scale-105 transition-transform"
+                className="h-full w-20 rounded-xl object-cover drop-shadow-sm hover:scale-105 transition-transform"
               />
             </div>
 

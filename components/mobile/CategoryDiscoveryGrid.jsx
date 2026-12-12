@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
+import CategoryPhoto from "./CategoryPhoto";
 
 export default function CategoryDiscoveryGrid({
   sectionTitle = "Grocery & Kitchen",
@@ -71,14 +72,12 @@ export default function CategoryDiscoveryGrid({
             >
               {/* Image Container with Vibrant Pastel Background */}
               <div
-                className="w-full aspect-square rounded-2xl flex items-center justify-center p-2 relative overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.04)] border border-black/5"
+                className="w-full aspect-square rounded-2xl flex items-center justify-center relative overflow-hidden shadow-[0_2px_8px_rgba(0,0,0,0.04)] border border-black/5"
                 style={{ backgroundColor: bg }}
               >
-                <img
-                  src={cat.image || "/placeholder.svg"}
-                  alt={cat.name}
-                  loading="lazy"
-                  className="w-full h-full object-contain drop-shadow-sm group-hover:scale-110 transition-transform duration-200"
+                <CategoryPhoto
+                  category={cat}
+                  className="w-full h-full object-cover group-hover:scale-110 transition-transform duration-200"
                 />
               </div>
 

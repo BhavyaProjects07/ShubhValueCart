@@ -21,7 +21,7 @@ export default function MidPromoBanners() {
       accentBorder: "border-amber-500/30",
       btnText: "Shop now",
       btnColor: "bg-white text-black hover:bg-amber-300",
-      image: "https://ik.imagekit.io/rsjsqdge7/products/1_cJ7hliCXX.webp",
+      image: "/categories/snacks.webp",
       link: "/shop?category=snacks-drinks",
     },
     {
@@ -34,7 +34,7 @@ export default function MidPromoBanners() {
       accentBorder: "border-purple-400/40",
       btnText: "Grab Deal",
       btnColor: "bg-white text-purple-950 hover:bg-yellow-300",
-      image: "https://ik.imagekit.io/rsjsqdge7/products/1_zTolfJ1mR.webp",
+      image: "/categories/groceries.webp",
       link: "/shop?category=grocery-kitchen",
     },
   ];
@@ -76,7 +76,7 @@ export default function MidPromoBanners() {
                   src={item.image}
                   alt={item.headline}
                   loading="lazy"
-                  className="w-full h-full object-contain drop-shadow-md"
+                  className="w-full h-full rounded-lg object-cover drop-shadow-md"
                 />
               </div>
             </div>

@@ -37,6 +37,9 @@ export default function HomeClient() {
         {clothing}
         <LatestProducts />
       </div>
+      <a href="/categories/credits.txt" className="block px-4 py-2 text-center text-xs text-gray-600 underline">
+        Category photo credits
+      </a>
     </div>
   )
 }

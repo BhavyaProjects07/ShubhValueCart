@@ -38,70 +38,70 @@ export default function HeroSlider() {
     name: "Groceries",
     slug: "food-grocery",
     href: "/shop?page=1&category=food-grocery",
-    image: "https://ik.imagekit.io/rr50hbc3l/download%20(2).jpg",
+    image: "/categories/groceries.webp",
   },
   {
     id: 2,
     name: "Cooking",
     slug: "staples-cooking",
     href: "/shop?page=1&category=staples-cooking",
-    image: "https://ik.imagekit.io/rr50hbc3l/cooking.png",
+    image: "/categories/masalas.webp",
   },
   {
     id: 3,
     name: "Body Care",
     slug: "personal-care",
     href: "/shop?page=1&category=personal-care",
-    image: "https://ik.imagekit.io/rr50hbc3l/body%20care.png",
+    image: "/categories/body-care.webp",
   },
   {
     id: 4,
     name: "Home Cleaning",
     slug: "home-cleaning",
     href: "/shop?page=1&category=home-cleaning",
-    image: "https://ik.imagekit.io/rr50hbc3l/home%20CL.png",
+    image: "/categories/cleaning.webp",
   },
   {
     id: 5,
     name: "Baby Care",
     slug: "baby-care",
     href: "/shop?page=1&category=baby-care",
-    image: "https://ik.imagekit.io/rr50hbc3l/baby.png",
+    image: "/categories/baby-care.webp",
   },
   {
     id: 6,
     name: "Toys",
     slug: "toys-kids",
     href: "/shop?page=1&category=toys-kids",
-    image: "https://ik.imagekit.io/rr50hbc3l/3082060.png",
+    image: "/categories/toys.webp",
   },
   {
     id: 7,
     name: "Household",
     slug: "household",
     href: "/shop?page=1&category=household",
-    image: "https://ik.imagekit.io/rr50hbc3l/household.png",
+    image: "/categories/household.webp",
   },
   {
     id: 8,
     name: "Stationery",
     slug: "stationery",
     href: "/shop?page=1&category=stationery",
-    image: "https://ik.imagekit.io/rr50hbc3l/stationery.png",
+    image: "/categories/stationery.webp",
   },
   {
     id: 9,
     name: "Electronics",
     slug: "electronics",
     href: "/shop?page=1&category=electronics",
-    image: "https://ik.imagekit.io/rr50hbc3l/electronics.png",
+    image: "/categories/electronics.webp",
   },
   {
     id: 10,
     name: "Fashion",
     slug: "fashion",
     href: "/shop?page=1&category=fashion",
-    image: "https://ik.imagekit.io/rr50hbc3l/fashion.png",
+    image: "/categories/fashion.webp",
   },
   
 ];
@@ -284,9 +284,9 @@ setBanners(active);
               <Image
                 src={category.image}
                 alt={category.name}
-                width={42}
-                height={42}
-                className="object-contain"
+                width={60}
+                height={60}
+                className="h-full w-full rounded-full object-cover"
                 draggable={false}
               />
             )}
