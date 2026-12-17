@@ -12,6 +12,11 @@ import {
   Loader2,
 } from "lucide-react";
 
+const locationErrors = {
+  1: "Location access is blocked. Allow location in your browser or app settings, or search for your address.",
+  2: "Your device couldn't determine your location. Check that location services are on, or search for your address.",
+  3: "The location request timed out. Try again or search for your address.",
+};
 
 export default function LocationModal({
   isOpen,
@@ -250,59 +255,44 @@ onClose();
   }
 };
   const handleLocation = async () => {
-  try {
-    setLoading(true);
-
-    if (!navigator.geolocation) {
-      toast.error("Geolocation is not supported.");
+    if (!window.isSecureContext) {
+      toast.error("Open this site over HTTPS to use your location, or search for your address.");
       return;
     }
 
-    navigator.geolocation.getCurrentPosition(
-      async (position) => {
-        try {
-          
+    if (!navigator.geolocation) {
+      toast.error("This browser doesn't support location. Search for your address.");
+      return;
+    }
 
-          const { data } = await axios.post(
-            "/api/address/reverse",
-            {
-              latitude: position.coords.latitude,
-              longitude: position.coords.longitude,
-            }
-          );
-
-          setAddress((prev) => ({
-            ...prev,
-            ...data.address,
-          }));
-
-          setSearch(data.address.formattedAddress || "");
-          setStep(2);
-
-          toast.success("Location detected");
-        } catch (err) {
-          console.error(err);
-          toast.error("Unable to detect address");
-        } finally {
-          setLoading(false);
-        }
-      },
-      () => {
-        toast.error("Location permission denied");
-        setLoading(false);
-      },
-      {
-        enableHighAccuracy: true,
-        timeout: 10000,
-        maximumAge: 0,
+    setLoading(true);
+    try {
+      let position;
+      try {
+        position = await new Promise((resolve, reject) => {
+          navigator.geolocation.getCurrentPosition(resolve, reject, {
+            enableHighAccuracy: true,
+            timeout: 10000,
+            maximumAge: 0,
+          });
+        });
+      } catch (error) {
+        toast.error(locationErrors[error?.code] || "Unable to get your location. Try again or search for your address.");
+        return;
       }
-    );
-  } catch (err) {
-    console.error(err);
-    toast.error("Something went wrong");
-    setLoading(false);
-  }
-};
+
+      const { latitude, longitude } = position.coords;
+      const { data } = await axios.post("/api/address/reverse", { latitude, longitude });
+      setAddress((prev) => ({ ...prev, ...data.address }));
+      setSearch(data.address.formattedAddress || "");
+      setStep(2);
+      toast.success("Location detected");
+    } catch {
+      toast.error("Your location was found, but the address lookup failed. Try again or search for your address.");
+    } finally {
+      setLoading(false);
+    }
+  };
 
   return (
     <div className="fixed inset-0 z-[99999] bg-black/50 backdrop-blur-sm flex items-center justify-center px-5">
