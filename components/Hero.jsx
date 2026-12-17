@@ -10,6 +10,7 @@ import { useRouter } from "next/navigation";
 import HeroSlider from './heroBanner';
 import Link from 'next/link';
 import Image from "next/image";
+import CategoryPhoto from "@/components/mobile/CategoryPhoto";
 import Newsletter from './Newsletter';
 import Deals from './Deals';
 // --- DATA ---
@@ -146,17 +147,7 @@ const CategoryGrid = React.memo(({ categories = [] }) => {
                     cat.color || "bg-[#eef5ee]"
                   } overflow-hidden relative shadow-sm border border-gray-100 `}
                 >
-                  <Image
-  src={
-    cat.image
-      ? `${cat.image}?w=200&q=60`
-      : "https://via.placeholder.com/150?text=Category"
-  }
-  alt={cat.name}
-  fill
-  sizes="100px"
-  className="object-cover"
-/>
+                  <CategoryPhoto category={cat} className="h-full w-full object-cover" />
 
                   {/* Overlay */}
                   <div className="absolute inset-0 bg-black/5 group-hover:bg-black/0 transition-colors duration-200" />
@@ -301,7 +292,7 @@ export default function Hero2() {
       
       <CustomNavbar categories={categories}/>
       <div className="">
-        <HeroSlider />
+        <HeroSlider categories={categories} />
         <Deals />
         <CouponBanner />
         <BestSelling />
@@ -475,7 +466,7 @@ export default function Hero2() {
         
 
         
-      <Newsletter id="categories" />
+      <Newsletter categories={categories} />
 
         
 

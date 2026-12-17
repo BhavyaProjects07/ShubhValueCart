@@ -17,26 +17,7 @@ export async function GET() {
       },
     });
 
-    if (configs.length > 0) {
-      return NextResponse.json({
-        categories: configs,
-      });
-    }
-
-    // Fallback if no configs
-    return NextResponse.json({
-      categories: [
-        { name: "Groceries", slug: "groceries" },
-        { name: "Snacks & Munchies", slug: "snacks" },
-        { name: "Personal Care", slug: "personal-care" },
-        { name: "Home Cleaning", slug: "cleaning" },
-        { name: "Baby Care", slug: "baby-care" },
-        { name: "Kids Toys", slug: "toys" },
-        { name: "Household", slug: "household" },
-        { name: "Stationery", slug: "stationery" },
-        { name: "Fashion", slug: "fashion" },
-      ],
-    });
+    return NextResponse.json({ categories: configs });
   } catch (error) {
     console.error("GET /api/categories error:", error);
     return NextResponse.json(

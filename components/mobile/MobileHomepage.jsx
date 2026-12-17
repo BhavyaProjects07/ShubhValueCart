@@ -22,7 +22,7 @@ export default function MobileHomepage({clothing}) {
   const [homeData, setHomeData] = useState({
     sections: [],
     categoryGridMap: {},
-    categoryList: [],
+    categoryList: null,
     banners: [],
     collections: {},
   });

@@ -1,163 +1,48 @@
-// add a new product to the store
-
-import imagekit from "@/configs/imageKit"
-import authSeller from "@/middlewares/authSeller"
-import { getSession } from "@/lib/auth";import { NextResponse } from "next/server"
-import prisma from "@/lib/prisma"
-
+import prisma from "@/lib/prisma";
+import { NextResponse } from "next/server";
+import { dashboardStore } from "@/lib/dashboardStore";
+import { saveWithImages, storeError, StoreInputError } from "@/lib/storeImages";
 
 export async function POST(request) {
   try {
-    // 🔥 STEP 1: GET ALL STORES (FOR DEBUG)
-    const store = await prisma.store.findFirst();
-
-      if (!store) {
-        return NextResponse.json({ error: "No store found" }, { status: 400 });
-      }
-
-      const storeId = store.id;
-
-    console.log("✅ USING STORE ID:", storeId);
-
-    if (!storeId) {
-      return NextResponse.json(
-        { error: "No store found in DB" },
-        { status: 400 }
-      );
-    }
-
-    // ---------------- FORM DATA ----------------
-    const formData = await request.formData();
-
-    const name = formData.get("name")?.trim();
-    const description = formData.get("description")?.trim();
-    const price = Number(formData.get("price") || 0);
-    const mrp = Number(formData.get("mrp") || 0);
-    const category = formData.get("category")?.trim();
-    const stock = Number(formData.get("stock") || 0);
-    const hasSizes = formData.get("hasSizes") === "true";
-    const sizesRaw = formData.get("sizes");
-    const itemCode = formData.get("itemCode")?.trim();
-
-    const subCategory =
-  formData.get("subCategory")?.trim() || "";
-    const offlineSoldQuantity = Number(
-      formData.get("offlineSoldQuantity") || 0
-    );
-
-    let sizes = null;
-    if (hasSizes && sizesRaw) {
-      try {
-        sizes = JSON.parse(sizesRaw);
-      } catch {
-        sizes = null;
-      }
-    }
-
-    const images = formData.getAll("images") || [];
-const imageUrlFromExcel = formData.get("imageUrl");
-
-console.log("📸 Excel Image URL:", imageUrlFromExcel);
-
-let imagesUrl = [];
-
-// 🔥 PRIORITY 1: Excel Image URL
-    if (imageUrlFromExcel && imageUrlFromExcel.trim() !== "") {
-  imagesUrl = [imageUrlFromExcel.trim()];
-
-  console.log("✅ Using Excel Image URL:", imageUrlFromExcel);
-}
-      
-      
-
-// 🔥 PRIORITY 2: Uploaded Images
-else if (images.length > 0 && images[0]?.size > 0) {
-  imagesUrl = await Promise.all(
-    images.map(async (image) => {
-      const buffer = Buffer.from(await image.arrayBuffer());
-
-      const response = await imagekit.upload({
-        file: buffer,
-        fileName: image.name,
-        folder: "products",
-      });
-
-      return imagekit.url({
-        path: response.filePath,
-        transformation: [
-          { quality: "auto" },
-          { format: "webp" },
-          { width: "800" },
-        ],
-      });
-    })
-  );
-}
-
-// 🔥 PRIORITY 3: Placeholder
-else {
-  imagesUrl = ["/placeholder.png"];
-    }
-    
-
-    const existingProduct = await prisma.product.findUnique({
-  where: {
-    itemCode,
-  },
-});
-
-if (existingProduct) {
-  return NextResponse.json(
-    {
-      error: `Item Code ${itemCode} already exists.`,
-    },
-    { status: 409 }
-  );
-}
-
-    // ---------------- DB INSERT ----------------
-    await prisma.product.create({
-      data: {
-  itemCode,
-
-  name,
-  description,
-
-  mrp,
-  price,
-
-  images: imagesUrl,
-
-        category,
-        subCategory,
-
-  stock,
-  offlineSoldQuantity,
-
-  inStock: stock > 0,
-
-  storeId,
-
-  hasSizes,
-  sizes,
-},
+    const { storeId, status } = await dashboardStore();
+    if (!storeId) return Response.json({ error: "Store access required." }, { status });
+    const form = await request.formData();
+    const itemCode = form.get("itemCode")?.trim();
+    const name = form.get("name")?.trim();
+    const description = form.get("description")?.trim();
+    const category = form.get("category")?.trim();
+    const stock = Number(form.get("stock") || 0);
+    const price = Number(form.get("price"));
+    const mrp = Number(form.get("mrp"));
+    if (!itemCode || !name || !category || !description)
+      throw new StoreInputError("Enter an item code, name, description and category.");
+    if (![price, mrp].every(n => Number.isFinite(n) && n >= 0) || !Number.isInteger(stock) || stock < 0)
+      throw new StoreInputError("Check the price, MRP and stock quantity.");
+    if (await prisma.product.findUnique({ where: { itemCode }, select: { id: true } }))
+      throw new StoreInputError("That item code already exists.", 409);
+    const hasSizes = form.get("hasSizes") === "true";
+    const sizes = hasSizes && form.get("sizes") ? JSON.parse(form.get("sizes")) : null;
+    const imageUrl = form.get("imageUrl")?.trim();
+    await saveWithImages(async upload => {
+      const images = [];
+      if (imageUrl) images.push(imageUrl);
+      else for (const file of form.getAll("images"))
+        images.push((await upload(file, "products", 800)).url);
+      await prisma.product.create({ data: {
+        storeId, itemCode, name, description, category, stock, price, mrp, hasSizes, sizes,
+        images: images.length ? images : ["/placeholder.svg"],
+        subCategory: form.get("subCategory")?.trim() || "",
+        offlineSoldQuantity: Number(form.get("offlineSoldQuantity") || 0),
+        inStock: stock > 0,
+      } });
     });
-
-    return NextResponse.json(
-      { message: "Product added successfully" },
-      { status: 201 }
-    );
+    return Response.json({ message: "Product added successfully" }, { status: 201 });
   } catch (error) {
-    console.error("❌ PRODUCT CREATE ERROR:", error);
-
-    return NextResponse.json(
-      { error: error.message || "Something went wrong" },
-      { status: 500 }
-    );
+    return storeError(error);
   }
 }
 
-// ---------------- GET PRODUCTS ----------------
 export async function GET(req) {
   try {
     const { searchParams } = new URL(req.url);
@@ -177,12 +62,8 @@ export async function GET(req) {
 const subCategory = searchParams.get("subCategory") || "";
 
     // ---------------- STORE ----------------
-    const store = await prisma.store.findFirst();
-    const storeId = store?.id;
-
-    if (!storeId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const { storeId, status } = await dashboardStore();
+    if (!storeId) return Response.json({ error: "Store access required." }, { status });
 
     // ---------------- FILTER OBJECT ----------------
     let where = {

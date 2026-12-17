@@ -27,7 +27,7 @@ export async function POST(request) {
     }
 
     const product = await prisma.product.findUnique({
-      where: { id: productId },
+      where: { id: productId, ...(isAdmin ? {} : { storeId: isSeller }) },
     });
 
     if (!product) {

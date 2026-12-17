@@ -1,11 +1,27 @@
 "use client"
 
-import { assets } from "@/assets/assets"
-import { useAuth } from "@/contexts/AuthContext";import axios from "axios"
+import axios from "axios"
+import { useImagePreview } from "@/lib/useImagePreview"
 import Image from "next/image"
 import { useState, useEffect } from "react"
 import { toast } from "react-hot-toast"
 import { useSearchParams, useRouter } from "next/navigation"
+
+function ProductPhoto({ image, slot, onChange, onRemove }) {
+  const preview = useImagePreview(image);
+  return (
+    <div className="w-20 text-center">
+      <label className="cursor-pointer">
+      <Image src={preview || "/placeholder.svg"} width={80} height={80}
+        className="h-20 w-20 rounded border object-contain" alt={"Product photo " + slot} />
+      <input type="file" accept="image/*" className="sr-only" aria-label={"Product photo " + slot}
+        onChange={event => { onChange(slot, event.target.files[0]); event.target.value = ""; }} />
+      </label>
+      {image && <button type="button" onClick={() => onRemove(slot)} aria-label={"Remove product photo " + slot}
+        className="mt-1 text-xs text-red-700">Remove</button>}
+    </div>
+  );
+}
 
 export default function StoreAddProduct() {
   const router = useRouter()
@@ -32,35 +48,6 @@ export default function StoreAddProduct() {
 
   const [categories, setCategories] = useState([])
 
-  const categoryMap = {
-    SNACKS: "Food & Grocery",
-    BISCUITS: "Food & Grocery",
-    CHOCOLATE: "Food & Grocery",
-    FOOD: "Food & Grocery",
-    DRINKS: "Food & Grocery",
-    ICE_CREAM: "Food & Grocery",
-
-    MASALAS: "Staples & Cooking",
-    GRAIN: "Staples & Cooking",
-    FLOUR: "Staples & Cooking",
-    DRY_FRUITS: "Staples & Cooking",
-
-    BODY_CARE: "Personal Care",
-    FACE_CARE: "Personal Care",
-    HAIR_CARE: "Personal Care",
-
-    CLEANING_ITEMS: "Home & Cleaning",
-
-    BABY_CARE: "Baby Care",
-    TOYS: "Toys & Kids",
-    KIDS_TOY: "Toys & Kids",
-
-    BULB: "Household Essentials",
-    POOJA_ITEMS: "Household Essentials",
-
-    STATIONERY: "Stationery",
-  }
-
   /* ---------------- PRODUCT STATE ---------------- */
 
   const searchParams = useSearchParams()
@@ -70,6 +57,8 @@ export default function StoreAddProduct() {
   const [images, setImages] = useState({ 1: null, 2: null, 3: null, 4: null })
 
   const [productInfo, setProductInfo] = useState({
+    itemCode: "",
+    stock: 0,
     name: "",
     description: "",
     mrp: 0,
@@ -120,9 +109,10 @@ export default function StoreAddProduct() {
   }
 
   const handleImageUpload = async (key, file) => {
+    if (!file) return
     setImages(prev => ({ ...prev, [key]: file }))
 
-    if (key == "1" && file && !aiUsed) {
+    if (key == "1" && !isEditMode && !aiUsed) {
       const reader = new FileReader()
       reader.readAsDataURL(file)
 
@@ -172,21 +162,15 @@ export default function StoreAddProduct() {
 
       const formData = new FormData()
 
-      const mappedCategory =
-        categoryMap[productInfo.category?.toUpperCase()] ||
-        productInfo.category
-
-      Object.entries({
-        ...productInfo,
-        category: mappedCategory,
-      }).forEach(([k, v]) => formData.append(k, v))
+      Object.entries(productInfo).forEach(([key, value]) => formData.append(key, value))
 
       Object.keys(images).forEach((key) => {
-        if (images[key] && typeof images[key] !== "string") {
+        if (images[key]) {
           formData.append("images", images[key])
         }
       })
 
+      if (isEditMode) formData.append("replaceImages", "true")
       formData.append("hasSizes", enableSizes)
       formData.append("sizes", JSON.stringify(sizes))
 
@@ -201,13 +185,12 @@ export default function StoreAddProduct() {
       await toast.promise(promise, {
         loading: "Saving Product...",
         success: isEditMode ? "Product updated successfully" : "Product added successfully",
-        error: isEditMode ? "Failed to update product" : "Failed to add product",
+        error: err => err.response?.data?.error || "Failed to save product",
       })
 
       router.push("/store/manage-product")
     } catch (err) {
       console.error(err)
-      toast.error(err.response?.data?.error || err.message)
     } finally {
       setLoading(false)
     }
@@ -227,6 +210,7 @@ export default function StoreAddProduct() {
         const product = data.product
 
         setProductInfo({
+          itemCode: product.itemCode,
           name: product.name,
           description: product.description,
           mrp: product.mrp,
@@ -239,9 +223,9 @@ export default function StoreAddProduct() {
 
         setImages(
           product.images.reduce((acc, url, i) => {
-            acc[i + 1] = url
+            acc[i + 1] = ["/placeholder.png", "/placeholder.svg"].includes(url) ? null : url
             return acc
-          }, {})
+          }, { 1: null, 2: null, 3: null, 4: null })
         )
       } catch {
         toast.error("Failed to load product")
@@ -260,37 +244,25 @@ export default function StoreAddProduct() {
         <span className="text-[#6b5d52] font-medium">Product</span>
       </h1>
 
-      <div className="flex gap-14 items-start">
+      <div className="flex flex-col gap-6 lg:flex-row lg:items-start">
         <div className="flex-1 max-w-xl">
           <p>Product Images</p>
 
-          <div className="flex gap-3 mt-4">
+          <div className="flex flex-wrap gap-3 mt-4">
             {Object.keys(images).map((key) => (
-              <label key={key}>
-                <Image
-                  width={120}
-                  height={120}
-                  className="h-20 w-auto border rounded cursor-pointer"
-                  src={
-                    typeof images[key] === "string"
-                      ? images[key]
-                      : images[key]
-                      ? URL.createObjectURL(images[key])
-                      : "/placeholder.png"
-                  }
-                  alt=""
-                />
-                <input
-                  type="file"
-                  hidden
-                  accept="image/*"
-                  onChange={(e) =>
-                    handleImageUpload(key, e.target.files[0])
-                  }
-                />
-              </label>
+              <ProductPhoto key={key} slot={key} image={images[key]} onChange={handleImageUpload}
+                onRemove={slot => setImages(prev => ({ ...prev, [slot]: null }))} />
             ))}
           </div>
+
+          <label className="mt-4 block">Item code
+            <input name="itemCode" value={productInfo.itemCode} onChange={onChangeHandler}
+              required disabled={isEditMode} className="block w-full rounded border p-2" />
+          </label>
+          {!isEditMode && <label className="mt-4 block">Stock quantity
+            <input type="number" name="stock" min="0" step="1" value={productInfo.stock}
+              onChange={onChangeHandler} className="block w-full rounded border p-2" />
+          </label>}
 
           <input
             type="text"
@@ -332,6 +304,7 @@ export default function StoreAddProduct() {
 
           {/* ✅ FIXED CATEGORY DROPDOWN */}
           <select
+            required
             value={productInfo.category}
             onChange={(e) =>
               setProductInfo({ ...productInfo, category: e.target.value })
@@ -340,6 +313,9 @@ export default function StoreAddProduct() {
           >
             <option value="">Select Category</option>
 
+            {productInfo.category && !categories.some(cat => (cat.name || cat) === productInfo.category) && (
+              <option value={productInfo.category}>{productInfo.category}</option>
+            )}
             {categories.map((cat) => (
               <option key={cat.slug || cat} value={cat.name || cat}>
                 {cat.name || cat}

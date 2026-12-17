@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import CategoryPhoto from "@/components/mobile/CategoryPhoto";
 
 import {
   ChevronLeft,
@@ -14,7 +15,6 @@ import {
   CreditCard,
   Truck,
 
-  Grid2x2,
   ArrowRight,
   
 } from "lucide-react";
@@ -30,81 +30,9 @@ const TRUST_FEATURES = [
   { icon: Truck, title: "Fast Delivery", subtitle: "Quick & Reliable" },
 ];
 
-export default function HeroSlider() {
 
-  const CATEGORY_CONFIG = [
-  {
-    id: 1,
-    name: "Groceries",
-    slug: "food-grocery",
-    href: "/shop?page=1&category=food-grocery",
-    image: "/categories/groceries.webp",
-  },
-  {
-    id: 2,
-    name: "Cooking",
-    slug: "staples-cooking",
-    href: "/shop?page=1&category=staples-cooking",
-    image: "/categories/masalas.webp",
-  },
-  {
-    id: 3,
-    name: "Body Care",
-    slug: "personal-care",
-    href: "/shop?page=1&category=personal-care",
-    image: "/categories/body-care.webp",
-  },
-  {
-    id: 4,
-    name: "Home Cleaning",
-    slug: "home-cleaning",
-    href: "/shop?page=1&category=home-cleaning",
-    image: "/categories/cleaning.webp",
-  },
-  {
-    id: 5,
-    name: "Baby Care",
-    slug: "baby-care",
-    href: "/shop?page=1&category=baby-care",
-    image: "/categories/baby-care.webp",
-  },
-  {
-    id: 6,
-    name: "Toys",
-    slug: "toys-kids",
-    href: "/shop?page=1&category=toys-kids",
-    image: "/categories/toys.webp",
-  },
-  {
-    id: 7,
-    name: "Household",
-    slug: "household",
-    href: "/shop?page=1&category=household",
-    image: "/categories/household.webp",
-  },
-  {
-    id: 8,
-    name: "Stationery",
-    slug: "stationery",
-    href: "/shop?page=1&category=stationery",
-    image: "/categories/stationery.webp",
-  },
-  {
-    id: 9,
-    name: "Electronics",
-    slug: "electronics",
-    href: "/shop?page=1&category=electronics",
-    image: "/categories/electronics.webp",
-  },
-  {
-    id: 10,
-    name: "Fashion",
-    slug: "fashion",
-    href: "/shop?page=1&category=fashion",
-    image: "/categories/fashion.webp",
-  },
-  
-];
+export default function HeroSlider({ categories }) {
+
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
   const [banners, setBanners] = useState([]);
@@ -247,10 +175,10 @@ setBanners(active);
         <section className="mt-4 lg:hidden">
   <div className="rounded-2xl border border-slate-100 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.06)]">
     <div className="flex items-start justify-between overflow-x-auto scrollbar-hide px-2 py-3">
-      {CATEGORY_CONFIG.map((category) => (
+      {categories.map((category) => (
         <Link
           key={category.id}
-          href={category.href}
+          href={`/shop?category=${encodeURIComponent(category.slug)}`}
           className="group flex min-w-[68px] flex-col items-center gap-2 shrink-0"
         >
           {/* Circle */}
@@ -274,22 +202,7 @@ setBanners(active);
               group-hover:shadow-md
             "
           >
-            {category.icon ? (
-              <Grid2x2
-                size={24}
-                strokeWidth={1.8}
-                className="text-slate-700"
-              />
-            ) : (
-              <Image
-                src={category.image}
-                alt={category.name}
-                width={60}
-                height={60}
-                className="h-full w-full rounded-full object-cover"
-                draggable={false}
-              />
-            )}
+            <CategoryPhoto category={category} className="h-full w-full rounded-full object-cover" />
           </div>
 
           {/* Text */}

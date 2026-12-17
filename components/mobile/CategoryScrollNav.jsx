@@ -31,7 +31,7 @@ const ICON_MAP = {
 };
 
 export default function CategoryScrollNav({
-  categories = [],
+  categories,
   activeCategory = "all",
   onSelectCategory,
 }) {
@@ -48,7 +48,7 @@ export default function CategoryScrollNav({
     { id: "fashion", name: "Fashion", slug: "fashion", icon: Shirt },
   ];
 
-  const tabsToDisplay = categories.length > 0 ? [
+  const tabsToDisplay = Array.isArray(categories) ? [
     { id: "all", name: "All", slug: "all", icon: Sparkles },
     ...categories.map((c) => ({
       id: c.id || c.slug,
@@ -82,7 +82,7 @@ export default function CategoryScrollNav({
                   : "bg-gray-100 text-gray-700 hover:bg-gray-200"
               }`}
             >
-              {categories.length > 0 && tab.slug !== "all" ? (
+              {Array.isArray(categories) && tab.slug !== "all" ? (
                 <CategoryPhoto
                   category={tab}
                   className="w-4 h-4 rounded-full object-cover shrink-0"

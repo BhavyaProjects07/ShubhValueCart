@@ -1,5 +1,5 @@
 // create the store
-import imagekit from "@/configs/imageKit";
+import { saveWithImages, storeError } from "@/lib/storeImages";
 import prisma from "@/lib/prisma";
 import { getSession } from "@/lib/auth";
 import { NextResponse } from "next/server";
@@ -7,7 +7,9 @@ import { NextResponse } from "next/server";
 export async function POST(request) {
     try {
         const session = await getSession();
-    const userId = session?.userId;// get the data from the form
+    const userId = session?.userId;
+        if (!userId) return Response.json({ error: "Sign in to apply for a store." }, { status: 401 });
+        // get the data from the form
         const formData = await request.formData()
 
         const name = formData.get("name")
@@ -53,56 +55,17 @@ export async function POST(request) {
                 })
         }
 
-        // Image upload to imagekit
-
-        const buffer = Buffer.from(await image.arrayBuffer());
-        const response = await imagekit.upload({
-            file: buffer,
-            fileName: image.name,
-            folder:"logos"
-        })
-
-        const optimizedImage = imagekit.url({
-            path: response.filePath,
-            transformation: [{
-                quality:'auto'
-            },
-            {
-                format: 'webp'
-            },
-            {
-                width: '500'
-            }]
-        })
-
-        const newStore = await prisma.store.create({
-            data: {
-                name,
-                userId,
-                username: username.toLowerCase(),
-                description,
-                logo: optimizedImage,
-                email,
-                contact,
-                address
-                
-            }
-        })
-
-        // link store to user
-
-        await prisma.user.update({
-            where: { id: userId },
-            data: {
-                store: { connect: { id: newStore.id } }
-            }
-        })
+        await saveWithImages(async upload => {
+            const logo = await upload(image, "logos", 500);
+            await prisma.store.create({
+                data: { name, userId, username: username.toLowerCase(), description, logo: logo.url, email, contact, address }
+            });
+        });
 
         return NextResponse.json({ message: "Applied, waiting for Approval." }, { status: 201 })
 
     } catch (error) { 
-        console.log("STORE CREATE ERROR", error);
-        return NextResponse.json({ error: error.code || error.message }, { status: 400 })
+        return storeError(error)
     }
 
 }
@@ -114,7 +77,9 @@ export async function POST(request) {
 export async function GET(request) {
     try { 
         const session = await getSession();
-    const userId = session?.userId;const store = await prisma.store.findFirst({
+    const userId = session?.userId;
+        if (!userId) return Response.json({ error: "Sign in to apply for a store." }, { status: 401 });
+        const store = await prisma.store.findFirst({
             where: {
                 userId: userId
             }

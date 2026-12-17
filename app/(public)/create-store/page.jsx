@@ -1,6 +1,7 @@
 'use client'
 import { assets } from "@/assets/assets"
 import { useEffect, useState } from "react"
+import { useImagePreview } from "@/lib/useImagePreview"
 import Image from "next/image"
 import toast from "react-hot-toast"
 import Loading from "@/components/Loading"
@@ -25,6 +26,8 @@ export default function CreateStore() {
         image: ""
     })
 
+    const logoPreview = useImagePreview(storeInfo.image)
+
     const onChangeHandler = (e) => {
         setStoreInfo({ ...storeInfo, [e.target.name]: e.target.value })
     }
@@ -44,7 +47,7 @@ export default function CreateStore() {
 
                 if (data.data.status === "approved") {
                     setMessage("Your store has been approved! Redirecting...")
-                    setTimeout(() => router.push("/seller/dashboard"), 5000)
+                    setTimeout(() => router.push("/store"), 5000)
                 }
 
                 if (data.data.status === "rejected") {
@@ -77,8 +80,8 @@ export default function CreateStore() {
             formData.append("address", storeInfo.address)
             formData.append("image", storeInfo.image)
 
-            const data = await axios.post('/api/store/create', formData)
-            toast.success(data.message && "Store created successfully")
+            const { data } = await axios.post('/api/store/create', formData)
+            toast.success(data.message || "Application received")
             await fetchSellerStatus()
         } catch (error) {
             toast.error(error?.response?.data?.error || error.message )
@@ -116,7 +119,7 @@ export default function CreateStore() {
 
                         <label className="mt-10 cursor-pointer">
                             Store Logo
-                            <Image src={storeInfo.image ? URL.createObjectURL(storeInfo.image) : assets.upload_area} className="rounded-lg mt-2 h-16 w-auto" alt="" width={150} height={100} />
+                            <Image src={logoPreview || assets.upload_area} className="rounded-lg mt-2 h-16 w-auto" alt="" width={150} height={100} />
                             <input type="file" accept="image/*" onChange={(e) => setStoreInfo({ ...storeInfo, image: e.target.files[0] })} hidden />
                         </label>
 

@@ -1,20 +1,14 @@
-import imagekit from "@/configs/imageKit"
-import authSeller from "@/middlewares/authSeller"
-import { getSession } from "@/lib/auth";import prisma from "@/lib/prisma"
-import { NextResponse } from "next/server"
-
-// ✅ GET single product (edit mode)
+import prisma from "@/lib/prisma";
+import { NextResponse } from "next/server";
+import { dashboardStore } from "@/lib/dashboardStore";
+import { saveWithImages, storeError, StoreInputError } from "@/lib/storeImages";
 
 export async function GET(req, context) {
   try {
     const { id } = await context.params; // ✅ FIX
 
-    const stores = await prisma.store.findMany();
-    const storeId = stores[0]?.id;
-
-    if (!storeId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const { storeId, status } = await dashboardStore();
+    if (!storeId) return Response.json({ error: "Store access required." }, { status });
 
     const product = await prisma.product.findFirst({
       where: { id, storeId },
@@ -27,8 +21,7 @@ export async function GET(req, context) {
     return NextResponse.json({ product });
 
   } catch (error) {
-    console.error(error);
-    return NextResponse.json({ error: error.message }, { status: 400 });
+    return storeError(error);
   }
 }
 
@@ -41,12 +34,8 @@ export async function PUT(req, context) {
   try {
     const { id } = await context.params; // 🔥 FIX HERE
 
-    const stores = await prisma.store.findMany();
-    const storeId = stores[0]?.id;
-
-    if (!storeId) {
-      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
-    }
+    const { storeId, status } = await dashboardStore();
+    if (!storeId) return Response.json({ error: "Store access required." }, { status });
 
     const formData = await req.formData();
 
@@ -65,7 +54,7 @@ export async function PUT(req, context) {
     const category = formData.get("category");
     const images = formData.getAll("images");
 
-    if (!name || !description || !price || !mrp || !category) {
+    if (!name || !description || !Number.isFinite(price) || !Number.isFinite(mrp) || !category) {
       return NextResponse.json(
         { error: "Missing product info" },
         { status: 400 }
@@ -83,42 +72,30 @@ export async function PUT(req, context) {
       );
     }
 
-    let imagesUrl = existingProduct.images;
-
-    if (images.length) {
-      imagesUrl = await Promise.all(
-        images.map(async (image) => {
-          if (typeof image === "string") return image;
-          const buffer = Buffer.from(await image.arrayBuffer());
-          const res = await imagekit.upload({
-            file: buffer,
-            fileName: image.name,
-            folder: "products",
-          });
-          return imagekit.url({ path: res.filePath });
-        })
-      );
-    }
-
-    // ✅ NOW id is defined
-    await prisma.product.update({
-      where: { id },
-      data: {
-        name,
-        description,
-        price,
-        mrp,
-        category,
-        images: imagesUrl,
-        hasSizes,
-        sizes,
-      },
+    await saveWithImages(async upload => {
+      const urls = [];
+      for (const image of images) {
+        if (typeof image === "string") {
+          if (!existingProduct.images.includes(image))
+            throw new StoreInputError("A selected photo changed. Reload the product.", 409);
+          urls.push(image);
+        } else {
+          urls.push((await upload(image, "products", 800)).url);
+        }
+      }
+      const clearImages = formData.get("replaceImages") === "true" && !urls.length;
+      await prisma.product.update({
+        where: { id, storeId, updatedAt: existingProduct.updatedAt },
+        data: {
+          name, description, price, mrp, category, hasSizes, sizes,
+          ...(urls.length || clearImages ? { images: clearImages ? ["/placeholder.svg"] : urls } : {}),
+        },
+      });
     });
 
     return NextResponse.json({ message: "Product updated successfully" });
 
   } catch (error) {
-    console.error(error);
-    return NextResponse.json({ error: error.message }, { status: 400 });
+    return storeError(error);
   }
 }

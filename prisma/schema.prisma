@@ -71,6 +71,7 @@ enum OrderStatus {
 }
 
 model Banner {
+  imageFileId String?
   id         String   @id @default(cuid())
   image      String
   title      String?
@@ -259,6 +260,7 @@ model Store {
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 
+  categories CategoryConfig[]
   Product Product[]
   Order   Order[]
   user    User      @relation(fields: [userId], references: [id])
@@ -301,6 +303,9 @@ model MobileHomeSection {
 }
 
 model CategoryConfig {
+  storeId       String?
+  store         Store? @relation(fields: [storeId], references: [id], onDelete: Cascade)
+  imageFileId   String?
   id            String   @id @default(cuid())
   name          String
   slug          String   @unique

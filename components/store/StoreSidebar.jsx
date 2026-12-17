@@ -1,6 +1,6 @@
 "use client"
 import { usePathname } from "next/navigation"
-import { HomeIcon, LayoutListIcon, SquarePenIcon, SquarePlusIcon, RotateCcw, Boxes, Shirt } from "lucide-react"
+import { HomeIcon, LayoutListIcon, SquarePenIcon, SquarePlusIcon, RotateCcw, Boxes, Shirt, LayoutGrid, Images } from "lucide-react"
 import Image from "next/image"
 import Link from "next/link"
 
@@ -11,6 +11,8 @@ const StoreSidebar = ({ storeInfo }) => {
     { name: "Dashboard", href: "/store", icon: HomeIcon },
     { name: "Add Product", href: "/store/add-product", icon: SquarePlusIcon },
     { name: "Manage Product", href: "/store/manage-product", icon: SquarePenIcon },
+    { name: "Categories", href: "/store/categories", icon: LayoutGrid },
+    { name: "Banners", href: "/store/banners", icon: Images },
     { name: "Orders", href: "/store/orders", icon: LayoutListIcon },
     { name: "Return-Request", href: "/store/return-request", icon: RotateCcw },
     { name: "General inventory", href: "/store/inventory", icon: Boxes },

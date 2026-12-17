@@ -16,9 +16,11 @@ export async function GET() {
       }),
       prisma.categoryConfig.findMany({
         where: { isActive: true },
+        omit: { imageFileId: true, storeId: true },
         orderBy: { order: "asc" },
       }),
       prisma.banner.findMany({
+        omit: { imageFileId: true },
         where: { isActive: true },
         orderBy: { order: "desc" },
       }),
@@ -135,7 +137,7 @@ export async function POST(request) {
         where: { id: body.categoryId },
         data: {
           name: body.name || undefined,
-          image: body.image || undefined,
+          ...(body.image !== undefined ? { image: body.image || null, imageFileId: null } : {}),
           bgColor: body.bgColor || undefined,
           parentSection: body.parentSection || undefined,
           order: body.order !== undefined ? Number(body.order) : undefined,
