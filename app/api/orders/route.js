@@ -352,6 +352,10 @@ export async function GET(request) {
     const session = await getSession();
     const userId = session?.userId;
 
+    if (!userId) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
+
     const orders = await prisma.order.findMany({
       where: {
         userId,

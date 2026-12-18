@@ -68,7 +68,7 @@ export default function OrderViewDetailsPage() {
         {/* Navigation */}
         <div className="flex justify-between items-center bg-white p-4 rounded-xl shadow-sm border border-gray-100">
           <button 
-            onClick={() =>router.push(-1)}
+            onClick={() => router.back()}
             className="flex items-center gap-2 text-gray-600 hover:text-[#2874f0] transition-colors font-medium text-sm"
           >
             <ArrowLeft size={18} />

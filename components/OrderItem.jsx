@@ -78,8 +78,8 @@ const OrderItem = ({ order, onCancelSuccess }) => {
               <div key={index} className="flex gap-4">
                 <div className="w-20 aspect-square bg-slate-100 rounded-md flex items-center justify-center">
                   <Image
-                    src={item.product.images[0]}
-                    alt="product"
+                    src={item.product?.images?.[0] || "/placeholder.svg"}
+                    alt={item.product?.name || "product"}
                     width={60}
                     height={60}
                     className="h-14 w-auto"
@@ -88,7 +88,7 @@ const OrderItem = ({ order, onCancelSuccess }) => {
 
                 <div className="flex flex-col">
                   <p className="font-medium text-slate-700">
-                    {item.product.name}
+                    {item.product?.name || "Product"}
                   </p>
                   <p className="text-sm">
                     {currency}{item.price} × {item.quantity}
@@ -145,10 +145,10 @@ const OrderItem = ({ order, onCancelSuccess }) => {
         </td>
 
         <td className="text-left">
-          <p>{order.address.name}</p>
-          <p>{order.address.street}</p>
-          <p>{order.address.city}, {order.address.state}</p>
-          <p>{order.address.phone}</p>
+          <p>{order.address?.name}</p>
+          <p>{order.address?.street}</p>
+          <p>{order.address?.city}, {order.address?.state}</p>
+          <p>{order.address?.phone}</p>
         </td>
 
         <td className="space-y-2">
@@ -180,8 +180,8 @@ const OrderItem = ({ order, onCancelSuccess }) => {
         <div key={index} className="flex gap-4">
           <div className="w-20 h-20 bg-slate-100 rounded-md flex items-center justify-center">
             <Image
-              src={item.product.images[0]}
-              alt={item.product.name}
+              src={item.product?.images?.[0] || "/placeholder.svg"}
+              alt={item.product?.name || "Product"}
               width={80}
               height={80}
               className="object-contain"
@@ -190,7 +190,7 @@ const OrderItem = ({ order, onCancelSuccess }) => {
 
           <div className="flex-1 space-y-1">
             <p className="font-semibold text-sm">
-              {item.product.name}
+              {item.product?.name || "Product"}
             </p>
 
             <p className="text-xs text-slate-500">
