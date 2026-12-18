@@ -95,7 +95,10 @@ const [deleting, setDeleting] = useState(false);
       fetchBanners();
     } catch (err) {
       toast.error(
-        err?.response?.data?.error || "Upload failed."
+        err?.response?.data?.error ||
+          (err?.response?.status === 413
+            ? "Image file is too large (max 4 MB)."
+            : "Upload failed.")
       );
     } finally {
       setUploading(false);
@@ -132,7 +135,10 @@ const [deleting, setDeleting] = useState(false);
 
   } catch (err) {
     toast.error(
-      err?.response?.data?.error || "Update failed."
+      err?.response?.data?.error ||
+        (err?.response?.status === 413
+          ? "Image file is too large (max 4 MB)."
+          : "Update failed.")
     );
   } finally {
     setSaving(false);

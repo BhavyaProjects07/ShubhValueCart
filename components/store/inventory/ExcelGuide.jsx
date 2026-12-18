@@ -36,9 +36,10 @@ export default function ExcelGuide({ department = "general" }) {
         Excel upload format &amp; sample
       </summary>
       <p className="my-3 text-sm">
-        Upload .xlsx, .xls or .csv. Put headers in row 1 of the first worksheet
-        and use one row per item code. Extra columns are ignored. Discount is
-        calculated from MRP and selling price.
+        Upload .xlsx, .xls or .csv with <strong>Item Code</strong> (or{" "}
+        <strong>ItemCode</strong>) in the header row — columns can appear in
+        any order and extra columns are ignored. Discount is calculated from
+        MRP and selling price.
       </p>
       <dl className="divide-y divide-stone-100">
         {columns.map(([name, help]) => (

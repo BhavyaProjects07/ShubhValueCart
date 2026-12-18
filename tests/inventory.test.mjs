@@ -150,3 +150,18 @@ test("formatted Excel cells preserve SKU padding and numeric prices", async () =
   assert.equal(rows[0].itemCode,"001");
   assert.equal(apply(rows,{updatePrices:true}).updates[0].price,1234.5);
 });
+
+test("reordered columns, compact ItemCode headers, leading rows and POS batch exports parse cleanly", async () => {
+  const reordered = await parseExcel(
+    csv("Report Title\n\nQty,Selling Price,Category,ItemCode,Name\n7,52,Staples & Cooking,001,New Dal"),
+  );
+  assert.equal(reordered[0].itemCode, "001");
+  assert.equal(reordered[0].stock, "7");
+  assert.equal(reordered[0].price, "52");
+
+  const batched = await parseExcel(
+    csv("Qty,ItemCode,Batch No,Batch isActive,Name\n1.0,001,B1,No,Dal\n3.0,001,B2,Yes,Dal"),
+  );
+  assert.equal(batched.length, 1);
+  assert.equal(batched[0].stock, "4");
+});
