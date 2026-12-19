@@ -10,13 +10,20 @@ import {
   Search,
   X,
   Loader2,
+  Settings,
+  AlertCircle,
+  RefreshCw,
 } from "lucide-react";
-
-const locationErrors = {
-  1: "Location access is blocked. Allow location in your browser or app settings, or search for your address.",
-  2: "Your device couldn't determine your location. Check that location services are on, or search for your address.",
-  3: "The location request timed out. Try again or search for your address.",
-};
+import {
+  LOCATION_ERROR_CODES,
+  LOCATION_PERMISSION_EXPLANATION,
+  checkLocationPermission,
+  getCurrentLocation,
+  isAppSettingsAvailable,
+  isNativeGeolocationAvailable,
+  openAppSettings,
+  openLocationSettings,
+} from "@/services/locationService";
 
 export default function LocationModal({
   isOpen,
@@ -30,6 +37,12 @@ const { user } = useAuth();
     const [step, setStep] = useState(1);
 
 const [loading, setLoading] = useState(false);
+
+const [showPermissionPrompt, setShowPermissionPrompt] = useState(false);
+const [locationNotice, setLocationNotice] = useState(null);
+const [reverseLookupFailed, setReverseLookupFailed] = useState(false);
+const [isApproximateLocation, setIsApproximateLocation] = useState(false);
+const [detectedCoords, setDetectedCoords] = useState(null);
 
     const [search, setSearch] = useState("");
     
@@ -214,6 +227,10 @@ const [address, setAddress] = useState({
 
 setSearch("");
 setSuggestions([]);
+setShowPermissionPrompt(false);
+setLocationNotice(null);
+setReverseLookupFailed(false);
+setIsApproximateLocation(false);
   } catch (err) {
     console.error(err);
     setStep(1);
@@ -254,45 +271,162 @@ onClose();
     setLoading(false);
   }
 };
-  const handleLocation = async () => {
-    if (!window.isSecureContext) {
-      toast.error("Open this site over HTTPS to use your location, or search for your address.");
-      return;
+  const reverseGeocodeCoords = async (latitude, longitude) => {
+    const { data } = await axios.post("/api/address/reverse", {
+      latitude,
+      longitude,
+    });
+    if (!data?.success || !data?.address) {
+      throw new Error(data?.error || "Address not found");
     }
+    return data.address;
+  };
 
-    if (!navigator.geolocation) {
-      toast.error("This browser doesn't support location. Search for your address.");
-      return;
-    }
+  const fetchCurrentLocationAndAddress = async ({ skipRationale = false } = {}) => {
+    setLocationNotice(null);
+    setReverseLookupFailed(false);
 
-    setLoading(true);
-    try {
-      let position;
-      try {
-        position = await new Promise((resolve, reject) => {
-          navigator.geolocation.getCurrentPosition(resolve, reject, {
-            enableHighAccuracy: true,
-            timeout: 10000,
-            maximumAge: 0,
-          });
+    if (!skipRationale && isNativeGeolocationAvailable()) {
+      const permission = await checkLocationPermission();
+      if (permission.state === "gps-disabled") {
+        setLocationNotice({
+          type: "error",
+          code: LOCATION_ERROR_CODES.GPS_DISABLED,
+          message:
+            "Device location (GPS) is turned off. Turn on location services on your phone and try again.",
+          canOpenLocationSettings: isAppSettingsAvailable(),
         });
-      } catch (error) {
-        toast.error(locationErrors[error?.code] || "Unable to get your location. Try again or search for your address.");
         return;
       }
 
-      const { latitude, longitude } = position.coords;
-      const { data } = await axios.post("/api/address/reverse", { latitude, longitude });
-      setAddress((prev) => ({ ...prev, ...data.address }));
-      setSearch(data.address.formattedAddress || "");
+      if (permission.state === "denied") {
+        setLocationNotice({
+          type: "error",
+          code: LOCATION_ERROR_CODES.PERMISSION_PERMANENTLY_DENIED,
+          message:
+            "Location permission is turned off. Open Android Settings to allow location access for Shubh Value Cart.",
+          canOpenSettings: isAppSettingsAvailable(),
+        });
+        return;
+      }
+
+      if (
+        permission.state === "prompt" ||
+        permission.state === "prompt-with-rationale"
+      ) {
+        setShowPermissionPrompt(true);
+        return;
+      }
+    }
+
+    setShowPermissionPrompt(false);
+    setLoading(true);
+    try {
+      const coords = await getCurrentLocation({
+        preferHighAccuracy: true,
+        timeout: 10000,
+        maximumAge: 0,
+      });
+
+      const isApprox = coords.precision === "approximate";
+      setIsApproximateLocation(isApprox);
+      setDetectedCoords(coords);
+
+      setAddress((prev) => ({
+        ...prev,
+        latitude: coords.latitude,
+        longitude: coords.longitude,
+        formattedAddress:
+          prev.formattedAddress ||
+          `Detected coordinates: ${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`,
+      }));
+
+      if (typeof onDetectLocation === "function") {
+        onDetectLocation(coords);
+      }
+
+      try {
+        const resolved = await reverseGeocodeCoords(
+          coords.latitude,
+          coords.longitude
+        );
+        setAddress((prev) => ({ ...prev, ...resolved }));
+        setSearch(resolved.formattedAddress || "");
+        setReverseLookupFailed(false);
+        toast.success(
+          isApprox
+            ? "Approximate location detected"
+            : "Location detected"
+        );
+      } catch {
+        setReverseLookupFailed(true);
+        setAddress((prev) => ({
+          ...prev,
+          latitude: coords.latitude,
+          longitude: coords.longitude,
+          formattedAddress: `${coords.latitude.toFixed(5)}, ${coords.longitude.toFixed(5)}`,
+        }));
+        toast.error(
+          "Location detected, but address lookup failed. You can retry lookup or enter your address manually."
+        );
+      }
+
       setStep(2);
-      toast.success("Location detected");
-    } catch {
-      toast.error("Your location was found, but the address lookup failed. Try again or search for your address.");
+    } catch (error) {
+      setLocationNotice({
+        type: "error",
+        code: error?.code || LOCATION_ERROR_CODES.UNKNOWN,
+        message:
+          error?.message ||
+          "Unable to get your location. Try again or search for your address.",
+        canOpenSettings: Boolean(error?.canOpenSettings),
+        canOpenLocationSettings: Boolean(error?.canOpenLocationSettings),
+      });
+      toast.error(
+        error?.message ||
+          "Unable to get your location. Try again or search for your address."
+      );
     } finally {
       setLoading(false);
     }
   };
+
+  const handleRetryReverseLookup = async () => {
+    if (!detectedCoords) return;
+    setLoading(true);
+    try {
+      const resolved = await reverseGeocodeCoords(
+        detectedCoords.latitude,
+        detectedCoords.longitude
+      );
+      setAddress((prev) => ({ ...prev, ...resolved }));
+      setSearch(resolved.formattedAddress || "");
+      setReverseLookupFailed(false);
+      toast.success("Address updated from your location");
+    } catch {
+      toast.error(
+        "Address lookup still failed. Check your internet connection or fill in your address below."
+      );
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleOpenAppSettings = async () => {
+    const opened = await openAppSettings();
+    if (!opened) {
+      toast.error("Open your device Settings > Apps > Shubh Value Cart > Permissions.");
+    }
+  };
+
+  const handleOpenLocationSettings = async () => {
+    const opened = await openLocationSettings();
+    if (!opened) {
+      toast.error("Turn on Location / GPS from your phone's quick settings.");
+    }
+  };
+
+  const handleLocation = () => fetchCurrentLocationAndAddress({ skipRationale: false });
 
   return (
     <div className="fixed inset-0 z-[99999] bg-black/50 backdrop-blur-sm flex items-center justify-center px-5">
@@ -512,6 +646,85 @@ onClose();
       )}
     </button>
 
+    {showPermissionPrompt && (
+      <div className="mt-4 rounded-2xl border border-green-200 bg-green-50 p-4">
+        <div className="flex items-start gap-3">
+          <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-green-100">
+            <MapPin size={20} className="text-green-700" />
+          </div>
+          <div className="flex-1">
+            <h4 className="font-semibold text-gray-900">
+              Allow Location Access
+            </h4>
+            <p className="mt-1 text-sm text-gray-600">
+              {LOCATION_PERMISSION_EXPLANATION}
+            </p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button
+                type="button"
+                onClick={() =>
+                  fetchCurrentLocationAndAddress({ skipRationale: true })
+                }
+                disabled={loading}
+                className="rounded-xl bg-green-600 px-4 py-2 text-sm font-semibold text-white hover:bg-green-700 disabled:opacity-60"
+              >
+                Allow Location
+              </button>
+              <button
+                type="button"
+                onClick={() => setShowPermissionPrompt(false)}
+                className="rounded-xl border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+              >
+                Search Manually
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
+
+    {locationNotice && (
+      <div className="mt-4 rounded-2xl border border-amber-200 bg-amber-50 p-4">
+        <div className="flex items-start gap-3">
+          <AlertCircle size={20} className="mt-0.5 shrink-0 text-amber-600" />
+          <div className="flex-1">
+            <p className="text-sm text-amber-900">{locationNotice.message}</p>
+            <div className="mt-3 flex flex-wrap gap-2">
+              {locationNotice.canOpenSettings && (
+                <button
+                  type="button"
+                  onClick={handleOpenAppSettings}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gray-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-gray-800"
+                >
+                  <Settings size={14} />
+                  Open Settings
+                </button>
+              )}
+              {locationNotice.canOpenLocationSettings && (
+                <button
+                  type="button"
+                  onClick={handleOpenLocationSettings}
+                  className="inline-flex items-center gap-1.5 rounded-xl bg-gray-900 px-3.5 py-2 text-xs font-semibold text-white hover:bg-gray-800"
+                >
+                  <MapPin size={14} />
+                  Enable GPS
+                </button>
+              )}
+              <button
+                type="button"
+                onClick={handleLocation}
+                disabled={loading}
+                className="inline-flex items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3.5 py-2 text-xs font-semibold text-amber-900 hover:bg-amber-100 disabled:opacity-60"
+              >
+                <RefreshCw size={14} />
+                Try Again
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    )}
+
     <div className="mt-6 rounded-2xl border border-green-100 bg-green-50 p-5">
 
       <div className="flex gap-4">
@@ -553,12 +766,44 @@ onClose();
     <div className="mb-5 rounded-2xl border border-green-200 bg-green-50 p-4">
 
       <h3 className="font-semibold text-green-700">
-        ✓ Location Detected
+        {reverseLookupFailed
+          ? "✓ GPS Coordinates Detected"
+          : isApproximateLocation
+          ? "✓ Approximate Location Detected"
+          : "✓ Location Detected"}
       </h3>
 
       <p className="mt-1 text-sm text-gray-600">
-        Review your address before saving.
+        {reverseLookupFailed
+          ? "We found your coordinates, but couldn't look up the full address (check your internet). Retry lookup or complete the fields below."
+          : "Review your address before saving."}
       </p>
+
+      {(reverseLookupFailed || (isApproximateLocation && isAppSettingsAvailable())) && (
+        <div className="mt-3 flex flex-wrap gap-2">
+          {reverseLookupFailed && (
+            <button
+              type="button"
+              onClick={handleRetryReverseLookup}
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 rounded-xl bg-green-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-green-700 disabled:opacity-60"
+            >
+              <RefreshCw size={13} />
+              Retry Address Lookup
+            </button>
+          )}
+          {isApproximateLocation && isAppSettingsAvailable() && (
+            <button
+              type="button"
+              onClick={handleOpenAppSettings}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-green-300 bg-white px-3 py-1.5 text-xs font-semibold text-green-800 hover:bg-green-100"
+            >
+              <Settings size={13} />
+              Enable Precise Location
+            </button>
+          )}
+        </div>
+      )}
 
     </div>
 
