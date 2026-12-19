@@ -86,7 +86,7 @@ export default function Cart() {
 }, [cartItems]);
 
     return cartArray.length > 0 ? (
-        <div className="min-h-screen mx-6 text-slate-800">
+        <div className="min-h-screen mx-4 sm:mx-6 pb-24 lg:pb-10 text-slate-800">
 
             <div className="max-w-7xl mx-auto ">
                 {/* Title */}

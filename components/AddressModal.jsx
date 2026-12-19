@@ -7,28 +7,44 @@ import { toast } from "react-hot-toast"
 import { useDispatch } from "react-redux"
 
 import axios from "axios"
-import { addAddress } from "@/lib/features/address/addressSlice"
+import { addAddress, updateAddress } from "@/lib/features/address/addressSlice"
 
-const AddressModal = ({ setShowAddressModal }) => {
+const AddressModal = ({ setShowAddressModal, editingAddress = null, onSaved }) => {
 
     const { user, isSignedIn } = useAuth()
     const dispatch = useDispatch()
     const [showCompleteAccountModal, setShowCompleteAccountModal] = useState(false);
     const [loading, setLoading] = useState(false)
     const router = useRouter();
+    const isEditing = Boolean(editingAddress?.id);
 
     const [address, setAddress] = useState({
-        name: user?.name || '',
-        email: '',
-        street: '',
-        city: '',
-        state: '',
-        zip: '',
-        country: 'India',
-        phone: user?.phone || ''
+        name: editingAddress?.name || user?.name || '',
+        email: editingAddress?.email || '',
+        street: editingAddress?.street || '',
+        landmark: editingAddress?.landmark || '',
+        city: editingAddress?.city || '',
+        state: editingAddress?.state || '',
+        zip: editingAddress?.zip || '',
+        country: editingAddress?.country || 'India',
+        phone: editingAddress?.phone || user?.phone || ''
     })
 
     useEffect(() => {
+        if (editingAddress) {
+            setAddress({
+                name: editingAddress.name || '',
+                email: editingAddress.email || '',
+                street: editingAddress.street || '',
+                landmark: editingAddress.landmark || '',
+                city: editingAddress.city || '',
+                state: editingAddress.state || '',
+                zip: editingAddress.zip || '',
+                country: editingAddress.country || 'India',
+                phone: editingAddress.phone || ''
+            });
+            return;
+        }
         if (user) {
             setAddress(prev => ({
                 ...prev,
@@ -36,7 +52,7 @@ const AddressModal = ({ setShowAddressModal }) => {
                 phone: prev.phone || user.phone || ''
             }));
         }
-    }, [user]);
+    }, [user, editingAddress]);
 
     const handleAddressChange = (e) => {
         setAddress({
@@ -52,12 +68,27 @@ const AddressModal = ({ setShowAddressModal }) => {
 
         // 🚨 NOT LOGGED IN
         if (!isUserLoggedIn) {
-            toast.error("Please login to add address")
+            toast.error(isEditing ? "Please login to edit address" : "Please login to add address")
             return
         }
 
         try {
             setLoading(true)
+
+            if (isEditing) {
+                const { data } = await axios.patch(
+                    `/api/address/${editingAddress.id}`,
+                    { address }
+                )
+
+                if (data?.address) {
+                    dispatch(updateAddress(data.address))
+                    onSaved?.(data.address)
+                }
+                toast.success(data?.message || "Address updated successfully")
+                setShowAddressModal(false)
+                return
+            }
 
             const { data } = await axios.post(
                 "/api/address",
@@ -66,13 +97,14 @@ const AddressModal = ({ setShowAddressModal }) => {
 
             if (data?.newAddress) {
                 dispatch(addAddress(data.newAddress))
+                onSaved?.(data.newAddress)
             }
             toast.success(data?.message || "Address added successfully")
 
             setShowAddressModal(false)
 
         } catch (error) {
-            console.error("ADD ADDRESS ERROR:", error);
+            console.error(isEditing ? "UPDATE ADDRESS ERROR:" : "ADD ADDRESS ERROR:", error);
 
             if (
                 error.response?.status === 403 &&
@@ -91,15 +123,16 @@ const AddressModal = ({ setShowAddressModal }) => {
     return (
   <form
     onSubmit={handleSubmit}
-    className="fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center"
+    className="fixed inset-0 z-[99999] bg-black/50 backdrop-blur-sm flex items-center justify-center p-4"
   >
-    <div className="relative w-full max-w-md mx-5 rounded-3xl bg-white shadow-2xl p-7">
+    <div className="relative w-full max-w-md max-h-[90vh] overflow-y-auto rounded-3xl bg-white shadow-2xl p-6 sm:p-7">
 
       {/* Close */}
       <button
         type="button"
+        aria-label="Close address modal"
         onClick={() => setShowAddressModal(false)}
-        className="absolute top-5 right-5 text-slate-400 hover:text-slate-700 transition"
+        className="absolute top-5 right-5 text-slate-400 hover:text-slate-700 transition p-1"
       >
         <XIcon size={24} />
       </button>
@@ -109,8 +142,8 @@ const AddressModal = ({ setShowAddressModal }) => {
       {/* ===================================================== */}
       {!showCompleteAccountModal && (
         <>
-          <h2 className="text-3xl font-bold text-slate-800">
-            Add New{" "}
+          <h2 className="text-2xl sm:text-3xl font-bold text-slate-800 pr-8">
+            {isEditing ? "Edit" : "Add New"}{" "}
             <span className="text-[#00a300]">
               Address
             </span>
@@ -147,13 +180,22 @@ const AddressModal = ({ setShowAddressModal }) => {
               required
             />
 
+            <input
+              name="landmark"
+              value={address.landmark}
+              onChange={handleAddressChange}
+              className="p-3 px-4 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-[#00a300]"
+              type="text"
+              placeholder="Landmark (optional)"
+            />
+
             <div className="flex gap-3">
 
               <input
                 name="city"
                 value={address.city}
                 onChange={handleAddressChange}
-                className="flex-1 p-3 px-4 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-[#00a300]"
+                className="flex-1 min-w-0 p-3 px-4 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-[#00a300]"
                 type="text"
                 placeholder="City"
                 required
@@ -163,7 +205,7 @@ const AddressModal = ({ setShowAddressModal }) => {
                 name="state"
                 value={address.state}
                 onChange={handleAddressChange}
-                className="flex-1 p-3 px-4 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-[#00a300]"
+                className="flex-1 min-w-0 p-3 px-4 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-[#00a300]"
                 type="text"
                 placeholder="State"
                 required
@@ -177,8 +219,9 @@ const AddressModal = ({ setShowAddressModal }) => {
                 name="zip"
                 value={address.zip}
                 onChange={handleAddressChange}
-                className="flex-1 p-3 px-4 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-[#00a300]"
-                type="number"
+                className="flex-1 min-w-0 p-3 px-4 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-[#00a300]"
+                type="text"
+                inputMode="numeric"
                 placeholder="PIN Code"
                 required
               />
@@ -187,7 +230,7 @@ const AddressModal = ({ setShowAddressModal }) => {
                 name="country"
                 value={address.country}
                 onChange={handleAddressChange}
-                className="flex-1 p-3 px-4 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-[#00a300]"
+                className="flex-1 min-w-0 p-3 px-4 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-[#00a300]"
                 type="text"
                 placeholder="Country"
                 required
@@ -200,7 +243,7 @@ const AddressModal = ({ setShowAddressModal }) => {
               value={address.phone}
               onChange={handleAddressChange}
               className="p-3 px-4 border border-slate-200 rounded-xl outline-none focus:ring-2 focus:ring-[#00a300]"
-              type="text"
+              type="tel"
               placeholder="Mobile Number"
               required
             />
@@ -210,7 +253,9 @@ const AddressModal = ({ setShowAddressModal }) => {
               disabled={loading}
               className="mt-2 bg-[#00a300] hover:bg-green-700 disabled:opacity-60 text-white font-semibold py-3 rounded-xl transition active:scale-95"
             >
-              {loading ? "Saving Address..." : "SAVE ADDRESS"}
+              {loading
+                ? (isEditing ? "Updating Address..." : "Saving Address...")
+                : (isEditing ? "UPDATE ADDRESS" : "SAVE ADDRESS")}
             </button>
 
           </div>
